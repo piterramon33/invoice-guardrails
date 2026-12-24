@@ -93,11 +93,15 @@ Each one ends with passing tests and its own pull request.
 1. **Rules and checks.** *(Done.)* First, settle every *(verify)* rule against ARCA's documentation and
    record the source of each in the README. Then the Pydantic model and every check in step 2,
    tested on hand-written JSON. No model calls yet, so it's free and fast.
-2. **Synthetic invoices.** The generator for clean and trap invoices, with their correct answers.
+2. **Synthetic invoices.** *(Done.)* The generator for clean and trap invoices, with their correct
+   answers: 27 clean, 25 traps and 4 unsupported documents. Seven of the traps need the QR
+   cross-check of milestone 4.
 3. **Extraction.** Adds to the schema the text each field was read from. The Claude call with structured outputs, checked against the current Claude
    API docs before it's written.
 4. **QR cross-check.** It has to cover what arithmetic can't: the CAE, the exchange rate, the date
-   and the number.
+   and the number. Look for QR codes only: left to find any barcode, the decoder also "sees" one
+   in the text of some pages. The samples' codes use the host `sample.invalid`, which the eval has
+   to allow explicitly and the default must reject.
 5. **API, review queue and storage**, with API keys.
 6. **Eval and README.** First runs on Opus and Haiku, with the results published as they come
    out, misses included.

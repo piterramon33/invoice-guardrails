@@ -5,9 +5,9 @@ goes to a person instead of the database. It pairs with
 [text-to-sql-guardrails](https://github.com/piterramon33/text-to-sql-guardrails): that one makes
 AI safe for *reading* data, this one for *loading* it.
 
-**Status: milestone 1 of 7.** The invoice schema and the checks are done. They run on JSON, with no
-model calls. Reading PDFs and photos, the QR cross-check, the API and the review queue come next:
-see [PLAN.md](PLAN.md).
+**Status: milestone 2 of 7.** The invoice schema, the checks and a generator of synthetic invoices
+are done, with no model calls yet. Reading the PDFs and photos, the QR cross-check, the API and the
+review queue come next: see [PLAN.md](PLAN.md).
 
 ## What it does today
 
@@ -74,6 +74,41 @@ enough to hide a misread digit. An authorized invoice that relies on it goes to 
 
 ARCA publishes no tolerance for line items, since its service never sees them. That part is this
 project's own choice.
+
+## Synthetic invoices
+
+Real invoices hold other people's tax IDs and amounts, so accuracy will be measured on invented
+ones, each with its known correct answer.
+
+![Three samples: a PDF with boxes, a photo of a modern layout and a till ticket](docs/samples.jpg)
+
+```bash
+uv run python -m evals.synthetic.generate   # writes evals/invoices/, about 26 MB, not committed
+```
+
+It makes 56 files, 32 PDFs and 24 photos, and a `manifest.json` with the answers. The same seed
+always gives the same invoices.
+
+| Kind | Files | What they are |
+|---|---|---|
+| Clean | 27 | Nine situations in three layouts: one or two VAT rates, a Monotributo or exempt buyer, dollars, eighteen lines, services, consumers with and without a name. They must be saved. |
+| Trap, caught by the checks | 18 | One thing wrong in each: a total, a CUIT, a VAT rate, a missing legend, a line, a date, the CAE, a duplicate. |
+| Trap, waiting for the QR cross-check | 7 | The page agrees with itself, and only the QR code gives it away, or is missing or stained. The checks alone would save these today. |
+| Unsupported | 4 | Credit notes A and C, a MiPyME credit invoice and an export invoice. |
+
+- **The answer is what is printed, mistakes included.** On a trap with a wrong total, the wrong
+  total is the correct reading. A model that quietly fixes it gets it wrong.
+- **Expected results are written by hand** in [`dataset.py`](evals/synthetic/dataset.py), never
+  filled in by the checks. The tests compare the two. They also look for every value of the answer
+  in the text of its PDF, and read the QR code back from every page and photo.
+- **None can pass as real.** Each page is stamped three times, every CAE starts with 99999, and the
+  QR code opens `sample.invalid`, an address that can't exist. That host is a known difference from
+  real invoices, whose code opens ARCA's site.
+- **The names are invented. The CUITs are numbered next to ARCA's own example,** 30-00000000-7.
+  Whether any of them is assigned to somebody wasn't checked.
+
+The generator and the checks come from the same reading of the rules, so clean invoices pass almost
+by construction. They can't show that the checks are too strict. Only real invoices can.
 
 ## Where each rule comes from
 
@@ -144,7 +179,7 @@ Checking either needs ARCA's web services, which are out of scope.
 
 ```bash
 uv sync
-uv run ruff check src tests && uv run ruff format --check src tests
+uv run ruff check src evals tests && uv run ruff format --check src evals tests
 uv run pytest
 ```
 
