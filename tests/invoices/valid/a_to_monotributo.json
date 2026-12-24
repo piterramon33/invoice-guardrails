@@ -1,0 +1,13 @@
+{
+  "document_code": 1, "letter": "A", "point_of_sale": 3, "number": 1290,
+  "issue_date": "2026-12-10",
+  "issuer": {"name": "Ferretería Ficticia SA", "cuit": "30000000007", "vat_status": "responsable_inscripto"},
+  "recipient": {"name": "Monotributista Imaginario", "document_type": "cuit", "document_number": "20000000001", "vat_status": "monotributo"},
+  "currency": "PES",
+  "items": [{"description": "Caja de tornillos", "quantity": 3, "unit_price": "33.33", "vat_rate": 21, "amount": "99.99"}],
+  "subtotal": "99.99", "net_taxed": "99.99",
+  "vat": [{"rate": 21, "base": "99.99", "amount": "21.00"}],
+  "total": "120.99",
+  "monotributo_credit_legend": true,
+  "authorization_type": "cae", "authorization_code": "70417054367476", "authorization_expiry": "2026-12-20"
+}

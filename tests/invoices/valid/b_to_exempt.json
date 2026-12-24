@@ -1,0 +1,15 @@
+{
+  "document_code": 6, "letter": "B", "point_of_sale": 3, "number": 1291,
+  "issue_date": "2026-12-10",
+  "issuer": {"name": "Ferretería Ficticia SA", "cuit": "30000000007", "vat_status": "responsable_inscripto"},
+  "recipient": {"name": "Asociación Civil Imaginaria", "document_type": "cuit", "document_number": "20000000001", "vat_status": "exento"},
+  "currency": "PES",
+  "items": [
+    {"description": "Pintura", "quantity": 1, "unit_price": "1210.00", "vat_rate": 21, "amount": "1210.00"},
+    {"description": "Semillas", "quantity": 2, "unit_price": "552.50", "vat_rate": 10.5, "amount": "1105.00"}
+  ],
+  "subtotal": "2315.00",
+  "total": "2315.00",
+  "transparency_legend": true, "contained_vat": "315.00",
+  "authorization_type": "cae", "authorization_code": "70417054367476", "authorization_expiry": "2026-12-20"
+}

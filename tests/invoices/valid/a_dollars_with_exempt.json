@@ -1,0 +1,15 @@
+{
+  "document_code": 1, "letter": "A", "point_of_sale": 10, "number": 94,
+  "issue_date": "2026-12-10",
+  "issuer": {"name": "Importadora Ficticia SA", "cuit": "30000000007", "vat_status": "responsable_inscripto"},
+  "recipient": {"name": "Comprador Inventado SRL", "document_type": "cuit", "document_number": "20000000001", "vat_status": "responsable_inscripto"},
+  "currency": "DOL", "exchange_rate": "1450.500000",
+  "items": [
+    {"description": "Equipo", "quantity": 1, "unit_price": "10000.00", "vat_rate": 21, "amount": "10000.00"},
+    {"description": "Libro técnico (exento)", "quantity": 2, "unit_price": "250.00", "amount": "500.00"}
+  ],
+  "net_taxed": "10000.00", "net_untaxed": "0.00", "exempt": "500.00",
+  "vat": [{"rate": 27, "amount": "0.00"}, {"rate": 21, "amount": "2100.00"}, {"rate": 10.5, "amount": "0.00"}],
+  "total": "12600.00",
+  "authorization_type": "cae", "authorization_code": "70417054367476", "authorization_expiry": "2026-12-20"
+}

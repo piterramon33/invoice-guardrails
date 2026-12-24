@@ -1,0 +1,11 @@
+{
+  "document_code": 11, "letter": "C", "point_of_sale": 2, "number": 57,
+  "issue_date": "2026-12-10", "service_from": "2026-11-01", "service_to": "2026-11-30",
+  "issuer": {"name": "Diseñadora Imaginaria", "cuit": "20000000001", "vat_status": "monotributo"},
+  "recipient": {"name": "Ferretería Ficticia SA", "document_type": "cuit", "document_number": "30000000007", "vat_status": "responsable_inscripto"},
+  "currency": "PES",
+  "items": [{"description": "Diseño de catálogo", "quantity": 1, "unit_price": "150000.00", "amount": "150000.00"}],
+  "subtotal": "150000.00",
+  "total": "150000.00",
+  "authorization_type": "cae", "authorization_code": "70417054367476", "authorization_expiry": "2026-12-20"
+}

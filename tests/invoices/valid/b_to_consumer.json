@@ -1,0 +1,12 @@
+{
+  "document_code": 6, "letter": "B", "point_of_sale": 3, "number": 1289,
+  "issue_date": "2026-12-10",
+  "issuer": {"name": "Ferretería Ficticia SA", "cuit": "30000000007", "vat_status": "responsable_inscripto"},
+  "recipient": {"vat_status": "consumidor_final"},
+  "currency": "PES",
+  "items": [{"description": "Amoladora", "quantity": 1, "unit_price": "12100.00", "amount": "12100.00"}],
+  "subtotal": "12100.00",
+  "total": "12100.00",
+  "transparency_legend": true, "contained_vat": "2100.00", "contained_indirect_taxes": "0.00",
+  "authorization_type": "cae", "authorization_code": "70417054367476", "authorization_expiry": "2026-12-20"
+}
