@@ -8,3 +8,5 @@ __pycache__/
 dist/
 # Real invoices hold other people's tax IDs. They are never committed.
 private/
+# Written by evals.synthetic.generate
+evals/invoices/
