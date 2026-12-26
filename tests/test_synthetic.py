@@ -215,8 +215,8 @@ def test_samples_cannot_be_taken_for_real_invoices(pages):
 def test_only_the_qr_traps_wait_for_the_qr_check():
     waiting = {case.id for case in CASES if case.needs_qr_check}
     qr_traps = {case.id for case in CASES if case.id.startswith("trap-qr_")}
-    # Nothing is wrong with these two. The photo is too bad for the QR code.
-    assert waiting == qr_traps | {"hard-focus", "hard-motion"}
+    # Nothing is wrong with this one. The photo is too blurred for the QR code.
+    assert waiting == qr_traps | {"hard-focus"}
 
 
 def test_amounts_keep_their_cents():

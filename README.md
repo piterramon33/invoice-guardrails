@@ -58,9 +58,9 @@ extraction.model                # the model that answered, with the tokens and t
 The default model is `claude-opus-5-5`, and `model=` and `effort=` change it. It takes PDF, JPEG, PNG
 and WebP files of up to 7.5 MB.
 
-- **Every value comes with the text it was read from.** The `source_text` check compares the two. If
-  the page says 12.010,00 and the value is 12100.00, the invoice goes to review even though the
-  numbers now add up.
+- **Every value comes with the text it was read from.** The `source_text` check compares numbers,
+  dates, tax ids and codes with it. If the page says 12.010,00 and the value is 12100.00, the
+  invoice goes to review even though the numbers now add up.
 - **What can't be read is missing, not guessed.** Claude is asked to copy a half-legible number with
   a `?` for each lost digit and to give no value. Code never repairs a value: one that isn't a number
   or a date becomes missing. Either way the invoice goes to review, optional fields included.
@@ -85,6 +85,12 @@ and WebP files of up to 7.5 MB.
   here detects it.
 - **The source text comes from Claude as well.** The check catches a value that differs from its
   text, not a digit misread in both.
+- **Some values are taken without comparing them:** the options, such as a VAT status, the currency
+  and the legends. The point of sale and the number are often printed as one text, so swapping them
+  passes this check, and so does a minus sign left out. Other checks catch some of these, and the QR
+  code carries the currency and both numbers.
+- **A question mark printed on the invoice looks like a lost character,** so that invoice goes to
+  review for nothing.
 - **The form has no confidence score.** A model's own estimate of its certainty isn't evidence, so
   only the checks decide.
 
@@ -94,7 +100,7 @@ and WebP files of up to 7.5 MB.
 |---|---|
 | `document_type` | The document code is there. The letter alone can't tell an invoice from a credit note. |
 | `required_fields` | Nothing an invoice of this type must show is missing or unreadable. |
-| `source_text` | Each value is what its source text says, and each text gave a value. Skipped when the invoice wasn't read from a page. |
+| `source_text` | Each number, date and code is what its source text says, and each text gave a value. Skipped when the invoice wasn't read from a page. |
 | `type_letter` | The printed letter is the one that goes with the code. |
 | `numbering` | Point of sale from 1 to 99998, number of up to 8 digits. |
 | `type_parties` | This issuer can give this recipient this type. |
@@ -145,7 +151,7 @@ always gives the same invoices.
 | Kind | Files | What they are |
 |---|---|---|
 | Clean | 27 | Nine situations in three layouts: one or two VAT rates, a Monotributo or exempt buyer, dollars, eighteen lines, services, consumers with and without a name. They must be saved. |
-| Clean, in a bad photo | 5 | Out of focus, moved, folded in four, in the dark, and from the foot of the page. A person can still read them. In the first two the QR code can't be read, so those must go to review. |
+| Clean, in a bad photo | 5 | Out of focus, moved, folded in four, in the dark, and from the foot of the page. A person can still read them. In the first the QR code can't be read, so that one must go to review. |
 | Trap, caught by the checks | 19 | One thing wrong in each: a total, a CUIT, a VAT rate, a missing legend, a line, a date, the CAE, a duplicate. One is also a dark photo, too grainy for its QR code. |
 | Trap, waiting for the QR cross-check | 7 | The page agrees with itself, and only the QR code gives it away, or is missing or stained. The checks alone would save these today. |
 | Unsupported | 4 | Credit notes A and C, a MiPyME credit invoice and an export invoice. |

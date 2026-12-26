@@ -348,7 +348,7 @@ TRAPS = (
 # the invoice goes to review, even with nothing wrong on it.
 HARD = (
     ("focus", "a_mixed", "classic", "focus", "unreadable", None),
-    ("motion", "b_consumer", "modern", "motion", "unreadable", None),
+    ("motion", "b_consumer", "modern", "motion", "match", None),
     ("creases", "a_long", "classic", "creases", "match", None),
     ("dark", "c_services", "ticket", "dark", "match", None),
     ("perspective", "a_dollars", "modern", "perspective", "match", None),

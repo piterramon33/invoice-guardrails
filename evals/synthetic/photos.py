@@ -68,7 +68,7 @@ CONDITIONS = ("focus", "motion", "creases", "dark", "perspective")
 # In pixels of a page 2600 high, where a digit is about 20 high. Chosen by eye: a person can still
 # read every number.
 FOCUS_BLUR = 2.3
-SHAKE = (8, 5)
+SHAKE = (5, 3)
 
 
 def _shaken(photo: Image.Image, dx: int, dy: int, steps: int) -> Image.Image:

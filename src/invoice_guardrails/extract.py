@@ -25,7 +25,7 @@ from invoice_guardrails.reading import Reading, to_invoice
 
 DEFAULT_MODEL = "claude-opus-5-5"
 DEFAULT_EFFORT = "medium"
-# Thinking counts too. The longest sample needs a third of this.
+# Thinking counts too. The longest sample's answer takes about 3,100 tokens, and the rest is room.
 MAX_TOKENS = 16_000
 # The API takes images of up to 10 MB in Base64, which is a third bigger than the file. It takes
 # bigger PDFs, but an invoice doesn't need them.

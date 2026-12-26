@@ -41,7 +41,10 @@ from tests.cases import TODAY, load
         ("DNI: 30.000.000", "30000000"),
         ("Doc.: EX0000001", "EX0000001"),
         ("CUIT", DocumentType.CUIT),
-        ("Pesos ($)", "PES"),
+        ("CUIT 30-00000014-7 | IVA Responsable Inscripto", "30000000147"),
+        ("DNI 30 000 000", "30000000"),
+        ("CAE 99999887425940 20/12/2026", "99999887425940"),
+        ("Ferretería (Casa Central) S.A.", "Ferretería (Casa Central) S.A."),
     ],
 )
 def test_a_value_its_text_says(text, value):
@@ -65,6 +68,10 @@ def test_a_value_its_text_says(text, value):
         ("31/02/2026", date(2026, 2, 28)),
         ("CAE N°: 9999912345678", "99999123456780"),
         ("30-00000000-7", "30000000006"),
+        ("30-00000000-7", "3000000000"),
+        ("12,00", "1"),
+        ("12,00", "sNaN"),
+        ("12,00", "\0"),
     ],
 )
 def test_a_value_its_text_does_not_say(text, value):
@@ -104,6 +111,13 @@ def test_an_invoice_that_was_not_read_from_a_page_is_not_judged():
         if r.check == "source_text"
     ]
     assert result.outcome == "skipped"
+
+
+def test_a_currency_code_does_not_have_to_be_printed():
+    case = next(c for c in build() if c.id == "clean-a_dollars-modern")
+    euros = as_read(case).model_copy(update={"currency": "060"})
+    euros.source_text["currency"] = "Euro"
+    assert check_invoice(euros, today=TODAY).failed == []
 
 
 def test_a_wrong_total_fixed_in_silence_is_caught():

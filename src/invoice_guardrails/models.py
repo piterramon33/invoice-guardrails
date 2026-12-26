@@ -110,7 +110,9 @@ class Invoice(_Model):
     recipient: Recipient = Field(default_factory=Recipient)
 
     # Money
-    currency: str | None = Field(default=None, description="ARCA code: PES, DOL, ...")
+    currency: str | None = Field(
+        default=None, pattern=r"^[0-9A-Z]{3}$", description="ARCA code: PES, DOL, ..."
+    )
     exchange_rate: Precise | None = None
     items: list[LineItem] = Field(default_factory=list)
     subtotal: Money | None = Field(

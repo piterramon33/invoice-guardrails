@@ -191,6 +191,66 @@ def test_a_reading_with_no_text_at_all_is_not_taken_for_one_typed_by_hand():
     assert "source_text" in check_invoice(read(data).invoice, today=TODAY).failed
 
 
+SWEPT = ("clean-a_mixed-classic", "clean-b_consumer-modern", "clean-c_services-ticket")
+SWEPT += ("clean-a_dollars-modern", "clean-a_long-classic")
+
+
+def leaves(node, path=""):
+    """Every field of an answer, as a path and what it holds."""
+    for key, value in node.items() if isinstance(node, dict) else enumerate(node):
+        here = f"{path}{key}"
+        if isinstance(value, str) or (isinstance(value, dict) and "value" in value):
+            yield here, value
+        else:
+            yield from leaves(value, f"{here}.")
+
+
+@pytest.mark.parametrize("case_id", SWEPT)
+def test_any_field_can_be_half_legible_and_the_invoice_still_reaches_a_person(case_id):
+    """One field at a time, on every type of invoice. No check may crash or let it through."""
+    for path, held in leaves(answer_for(CASES[case_id])):
+        if path in STRINGS - {"letter"}:
+            continue  # a legend is there or it isn't
+        if isinstance(held, str):
+            bad = "a?b"
+        else:
+            bad = {"text": "1?,?0", "value": "none" if held["value"].isalpha() else ""}
+        report = check_invoice(read(changed(case_id, path, bad)).invoice, today=TODAY)
+        assert report.needs_review, path
+
+
+HOSTILE = (
+    "1e9999",
+    "1e-9999",
+    "sNaN",
+    "Infinity",
+    "-1",
+    "9" * 30,
+    "0001-01-01",
+    "9999-12-31",
+    "\0",
+)
+
+
+@pytest.mark.parametrize("value", HOSTILE)
+@pytest.mark.parametrize("case_id", SWEPT[:4])
+def test_a_strange_value_never_breaks_the_checks_nor_passes_them(case_id, value):
+    for path, held in leaves(answer_for(CASES[case_id])):
+        if isinstance(held, str):
+            continue  # free text, which no check compares
+        data = changed(case_id, path, {"text": "12,00", "value": value})
+        assert check_invoice(read(data).invoice, today=TODAY).needs_review, path
+
+
+def test_rows_with_nothing_in_them_go_to_review():
+    data = answer_for(CASES["clean-a_mixed-classic"])
+    for rows in ("items", "vat", "other_taxes"):
+        for row in data[rows]:
+            for name, held in row.items():
+                row[name] = "" if isinstance(held, str) else {"text": "", "value": ""}
+    assert "required_fields" in check_invoice(read(data).invoice, today=TODAY).failed
+
+
 def test_an_empty_page_gives_an_empty_invoice():
     def blank(schema):
         if "$ref" in schema:

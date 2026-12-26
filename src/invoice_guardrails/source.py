@@ -59,8 +59,16 @@ def dates_in(text: str) -> set[date]:
     return found
 
 
-def _bare(text: str) -> str:
-    return re.sub(r"[^0-9A-Z]", "", text.upper())
+def _says(text: str, value: str) -> bool:
+    """Whether a tax id, a code or a name is in the text, whatever separators it is printed with."""
+    text, value = text.upper(), value.upper()
+    if value in text and not any(c.isdigit() for c in value):
+        return True
+    joined = re.sub(r"(?<=[0-9A-Z])[.\-](?=[0-9A-Z])", "", text)
+    bare = re.sub(r"[^0-9A-Z]", "", value)
+    # Whole numbers only: 1 isn't in 1200. Spaces may be separators, or stand between two numbers.
+    whole = rf"(?<!\d){bare}(?!\d)"
+    return bool(bare) and any(re.search(whole, t) for t in (joined, re.sub(r"\s", "", joined)))
 
 
 def supports(text: str, value: object) -> bool:
@@ -79,6 +87,4 @@ def supports(text: str, value: object) -> bool:
         if value < 0 and not re.search(r"[-\u2212(]", text):
             return False
         return abs(value) in numbers_in(text)
-    if any(c.isdigit() for c in str(value)):
-        return _bare(str(value)) in _bare(text)
-    return True
+    return str(value) == text or _says(text, str(value))

@@ -32,7 +32,7 @@ from invoice_guardrails.models import (
     VatStatus,
     Verdict,
 )
-from invoice_guardrails.source import supports
+from invoice_guardrails.source import ILLEGIBLE, supports
 
 ZERO = Decimal(0)
 HUNDRED = Decimal(100)
@@ -228,7 +228,8 @@ def _source_text(ctx: _Context) -> CheckResult:
             # A line without a discount has a zero that nobody read.
             if not (path.endswith(".discount") and value == 0):
                 findings.add(f"{field} is {value}, and no text says so", field)
-        elif not supports(text, value):
+        # The currency is ARCA's code, 060 for euros, and the page prints a name or a symbol.
+        elif ILLEGIBLE in text or (path != "currency" and not supports(text, value)):
             findings.add(f"{field} is {value}, and its text says {text!r}", field)
     return findings.result("source_text", "every value is what its text says")
 

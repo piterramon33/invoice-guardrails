@@ -145,7 +145,7 @@ def _plain(node: Any, path: str, source: dict[str, str]) -> Any:
         text, value = node.text.strip(), node.value.strip()
         if not isinstance(node, Read):
             value = value.lower()  # the API doesn't promise the case of an option
-            value = "" if value == NONE else value
+        value = "" if value.lower() == NONE else value
     else:
         fields = {
             name: _plain(getattr(node, name), f"{path}.{name}" if path else name, source)
