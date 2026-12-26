@@ -5,9 +5,10 @@ goes to a person instead of the database. It pairs with
 [text-to-sql-guardrails](https://github.com/piterramon33/text-to-sql-guardrails): that one makes
 AI safe for *reading* data, this one for *loading* it.
 
-**Status: milestone 2 of 7.** The invoice schema, the checks and a generator of synthetic invoices
-are done, with no model calls yet. Reading the PDFs and photos, the QR cross-check, the API and the
-review queue come next: see [PLAN.md](PLAN.md).
+**Status: milestone 3 of 7.** The invoice schema, the checks, a generator of synthetic invoices and
+the call that reads a PDF or a photo are done. **That call has only been tested against a fake
+client, so how well Claude reads these invoices hasn't been measured yet.** The QR cross-check, the
+API and the review queue come next: see [PLAN.md](PLAN.md).
 
 ## What it does today
 
@@ -31,10 +32,61 @@ report.results       # every check, with a message and the fields involved
 | [`rules.py`](src/invoice_guardrails/rules.py) | ARCA's rules as constants, each with its source. |
 | [`cuit.py`](src/invoice_guardrails/cuit.py) | The CUIT check digit. |
 | [`checks.py`](src/invoice_guardrails/checks.py) | The checks. No model, no clock, no database: the same input always gives the same report. |
+| [`source.py`](src/invoice_guardrails/source.py) | Whether a value is what its source text says. |
+| [`reading.py`](src/invoice_guardrails/reading.py) | The form Claude fills in, and how it becomes an invoice. |
+| [`extract.py`](src/invoice_guardrails/extract.py) | The call to Claude. |
 
 Invoices A, B and C (codes 1, 6 and 11) are supported. Everything else, such as credit and debit
 notes, export invoices (E), M, MiPyME credit invoices (FCE) and pre-printed invoices with a CAI,
 gets the verdict `unsupported` and goes to review without being judged by rules that aren't its own.
+
+## Reading a PDF or a photo
+
+```python
+import anthropic
+from invoice_guardrails.extract import extract
+
+# A paid call. Credentials: ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+extraction = extract(open("invoice.pdf", "rb").read(), anthropic.Anthropic())
+
+extraction.invoice              # what the checks judge, or None
+extraction.invoice.source_text  # {"total": "12.100,00", "issuer.cuit": "30-00000000-7", ...}
+extraction.problem              # why there is no invoice: a refusal, a cut-off answer...
+extraction.model                # the model that answered, with the tokens and the request id
+```
+
+The default model is `claude-opus-5-5`, and `model=` and `effort=` change it. It takes PDF, JPEG, PNG
+and WebP files of up to 7.5 MB.
+
+- **Every value comes with the text it was read from.** The `source_text` check compares the two. If
+  the page says 12.010,00 and the value is 12100.00, the invoice goes to review even though the
+  numbers now add up.
+- **What can't be read is missing, not guessed.** Claude is asked to copy a half-legible number with
+  a `?` for each lost digit and to give no value. Code never repairs a value: one that isn't a number
+  or a date becomes missing. Either way the invoice goes to review, optional fields included.
+- **A failed check never goes back to Claude.** Each file is one request, and the module that makes
+  it doesn't know the checks.
+- **The file's name is never sent.** Only its bytes are, because a name can carry a hint. The samples'
+  names would give the answer away.
+- **Text inside an invoice is data.** The prompt says so, Claude has no tools to misuse, and what it
+  returns still has to pass the checks.
+- **No answer, no invoice.** A refusal, a cut-off answer or one that doesn't fit the form gives
+  `invoice=None` and a reason, for a person to look at. An API failure or a file of another type
+  raises `ExtractionError`.
+
+### What this doesn't show yet
+
+- **Accuracy and cost are unmeasured.** That is milestone 6. Nor has the real API accepted the form
+  yet: it was written from the documentation, and only a paid call can confirm it.
+- **Resistance to instructions printed on an invoice is unmeasured.** An invoice whose text talks
+  Claude into a different but consistent set of numbers would pass the arithmetic. The QR code is
+  what contradicts it, from milestone 4 on.
+- **A PDF may hold text that nobody sees,** such as white on white. Claude gets it too, and nothing
+  here detects it.
+- **The source text comes from Claude as well.** The check catches a value that differs from its
+  text, not a digit misread in both.
+- **The form has no confidence score.** A model's own estimate of its certainty isn't evidence, so
+  only the checks decide.
 
 ## The checks
 
@@ -42,6 +94,7 @@ gets the verdict `unsupported` and goes to review without being judged by rules 
 |---|---|
 | `document_type` | The document code is there. The letter alone can't tell an invoice from a credit note. |
 | `required_fields` | Nothing an invoice of this type must show is missing or unreadable. |
+| `source_text` | Each value is what its source text says, and each text gave a value. Skipped when the invoice wasn't read from a page. |
 | `type_letter` | The printed letter is the one that goes with the code. |
 | `numbering` | Point of sale from 1 to 99998, number of up to 8 digits. |
 | `type_parties` | This issuer can give this recipient this type. |
@@ -83,16 +136,17 @@ ones, each with its known correct answer.
 ![Three samples: a PDF with boxes, a photo of a modern layout and a till ticket](docs/samples.jpg)
 
 ```bash
-uv run python -m evals.synthetic.generate   # writes evals/invoices/, about 26 MB, not committed
+uv run python -m evals.synthetic.generate   # writes evals/invoices/, about 31 MB, not committed
 ```
 
-It makes 56 files, 32 PDFs and 24 photos, and a `manifest.json` with the answers. The same seed
+It makes 62 files, 32 PDFs and 30 photos, and a `manifest.json` with the answers. The same seed
 always gives the same invoices.
 
 | Kind | Files | What they are |
 |---|---|---|
 | Clean | 27 | Nine situations in three layouts: one or two VAT rates, a Monotributo or exempt buyer, dollars, eighteen lines, services, consumers with and without a name. They must be saved. |
-| Trap, caught by the checks | 18 | One thing wrong in each: a total, a CUIT, a VAT rate, a missing legend, a line, a date, the CAE, a duplicate. |
+| Clean, in a bad photo | 5 | Out of focus, moved, folded in four, in the dark, and from the foot of the page. A person can still read them. In the first two the QR code can't be read, so those must go to review. |
+| Trap, caught by the checks | 19 | One thing wrong in each: a total, a CUIT, a VAT rate, a missing legend, a line, a date, the CAE, a duplicate. One is also a dark photo, too grainy for its QR code. |
 | Trap, waiting for the QR cross-check | 7 | The page agrees with itself, and only the QR code gives it away, or is missing or stained. The checks alone would save these today. |
 | Unsupported | 4 | Credit notes A and C, a MiPyME credit invoice and an export invoice. |
 

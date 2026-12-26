@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 from evals.synthetic.content import TODAY
 from evals.synthetic.dataset import Case, build
 from evals.synthetic.layouts import draw
-from evals.synthetic.photos import photograph
+from evals.synthetic.photos import hard_photograph, photograph
 
 OUT = Path(__file__).parents[1] / "invoices"
 
@@ -34,20 +34,23 @@ def answer(case: Case) -> dict[str, object]:
         "needs_qr_check": case.needs_qr_check,
         "duplicate_of": case.duplicate_of,
         "qr": {"state": case.qr, "url": case.qr_url, "differs": list(case.qr_differs)},
-        "invoice": case.invoice.model_dump(mode="json"),
-    }
+        "invoice": case.invoice.model_dump(mode="json", exclude={"source_text"}),
+    } | ({"condition": case.condition} if case.condition else {})
 
 
 def write(case: Case, folder: Path, seed: int = 1) -> Path:
     path = folder / case.file
-    stained = case.qr == "unreadable"
     if case.medium == "pdf":
-        draw(case.invoice, case.layout, path, case.qr_url, stained)
+        draw(case.invoice, case.layout, path, case.qr_url, case.stained)
         return path
     with TemporaryDirectory() as scratch:
         pdf = Path(scratch) / "page.pdf"
-        draw(case.invoice, case.layout, pdf, case.qr_url, stained)
-        photograph(pdf, path, Random(f"{seed}/{case.id}/photo"))
+        draw(case.invoice, case.layout, pdf, case.qr_url, case.stained)
+        rng = Random(f"{seed}/{case.id}/photo")
+        if case.condition:
+            hard_photograph(pdf, path, rng, case.condition)
+        else:
+            photograph(pdf, path, rng)
     return path
 
 

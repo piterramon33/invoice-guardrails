@@ -43,10 +43,12 @@ class Case:
     invoice: Invoice
     verdict: str  # what the checks alone must say
     failed_checks: tuple[str, ...] = ()
-    qr: str = "match"  # match, mismatch, missing or unreadable
+    qr: str = "match"  # match, mismatch, missing or unreadable, in the finished file
     qr_url: str | None = None
     qr_differs: tuple[str, ...] = ()  # fields of the QR code that contradict the page
     duplicate_of: str | None = None
+    stained: bool = False  # a stain covers the QR code on the page itself
+    condition: str | None = None  # what is wrong with a bad photo, from photos.CONDITIONS
 
     @property
     def file(self) -> str:
@@ -59,7 +61,7 @@ class Case:
 
     @property
     def needs_qr_check(self) -> bool:
-        """Whether nothing on the page is wrong, so only the QR cross-check can stop it."""
+        """Whether the checks alone would save it, and the QR cross-check sends it to review."""
         return self.verdict == "passed" and self.qr != "match"
 
 
@@ -341,6 +343,32 @@ TRAPS = (
     ),
 )
 
+# Bad photos that a person can still read: id, scenario, layout, condition, what the QR code gives
+# in the finished photo, and a change if the invoice is also wrong. If the QR code can't be read,
+# the invoice goes to review, even with nothing wrong on it.
+HARD = (
+    ("focus", "a_mixed", "classic", "focus", "unreadable", None),
+    ("motion", "b_consumer", "modern", "motion", "unreadable", None),
+    ("creases", "a_long", "classic", "creases", "match", None),
+    ("dark", "c_services", "ticket", "dark", "match", None),
+    ("perspective", "a_dollars", "modern", "perspective", "match", None),
+    (
+        "dark_total",
+        "a_simple",
+        "classic",
+        "dark",
+        "unreadable",
+        lambda inv: {"total": _swap_digits(inv.total)},
+    ),
+)
+HARD_WHY = {
+    "focus": "Out of focus",
+    "motion": "The hand moved",
+    "creases": "Folded in four, with wrinkles",
+    "dark": "Little light and a lot of grain",
+    "perspective": "Taken from the foot of the page, leaning",
+}
+
 UNSUPPORTED = (
     ("credit_note_a", "a_simple", "modern", "pdf", 3, "A credit note A"),
     ("credit_note_c", "c_services", "classic", "photo", 13, "A credit note C"),
@@ -419,6 +447,7 @@ def build(seed: int = 1) -> list[Case]:
             verdict="failed" if trap.failed else "passed",
             failed_checks=trap.failed,
             qr=trap.qr,
+            stained=trap.qr == "unreadable",
         )
 
     first = cases[0]
@@ -456,4 +485,20 @@ def build(seed: int = 1) -> list[Case]:
         medium="pdf",
         verdict="unsupported",
     )
+
+    for name, scenario, layout, condition, code, change in HARD:
+        case_id = f"hard-{name}"
+        inv = invoice(scenario, case_id)
+        add(
+            case_id,
+            edit(inv, change(inv)) if change else inv,
+            kind="trap" if change else "clean",
+            why=HARD_WHY[condition] + (", and the total is wrong" if change else ""),
+            layout=layout,
+            medium="photo",
+            verdict="failed" if change else "passed",
+            failed_checks=("total",) if change else (),
+            qr=code,
+            condition=condition,
+        )
     return cases

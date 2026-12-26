@@ -18,7 +18,7 @@ from evals.synthetic.content import TODAY
 from evals.synthetic.dataset import LAYOUTS, build
 from evals.synthetic.generate import manifest, write
 from evals.synthetic.layouts import STYLES, _Page, draw
-from evals.synthetic.photos import photograph
+from evals.synthetic.photos import CONDITIONS, photograph
 from evals.synthetic.printing import LABELS, STAMP, printed
 from invoice_guardrails.checks import check_invoice, invoice_key
 from invoice_guardrails.cuit import is_valid_cuit
@@ -40,7 +40,7 @@ class Pages:
     def _read(self, case) -> tuple[str, list[str]]:
         if case.id not in self.read:
             path = self.folder / f"{case.id}.pdf"
-            draw(case.invoice, case.layout, path, case.qr_url, case.qr == "unreadable")
+            draw(case.invoice, case.layout, path, case.qr_url, case.stained)
             document = pypdfium2.PdfDocument(path)
             assert len(document) == 1
             text = " ".join(document[0].get_textpage().get_text_range().split())
@@ -81,9 +81,17 @@ def test_checks_agree_with_the_expected_result(case):
     assert (report.verdict, tuple(report.failed)) == (case.verdict, case.failed_checks)
 
 
-def test_only_clean_invoices_may_be_saved():
+def test_only_clean_invoices_with_a_readable_qr_may_be_saved():
     for case in CASES:
-        assert case.outcome == ("saved" if case.kind == "clean" else "review"), case.id
+        saved = case.kind == "clean" and case.qr == "match"
+        assert case.outcome == ("saved" if saved else "review"), case.id
+
+
+def test_every_kind_of_bad_photo_is_there_and_marked():
+    hard = [case for case in CASES if case.id.startswith("hard-")]
+    assert {case.condition for case in hard} == set(CONDITIONS)
+    assert all(case.medium == "photo" for case in hard)
+    assert not any(case.condition for case in CASES if case not in hard)
 
 
 def test_numbers_are_unique_except_for_the_duplicate():
@@ -206,7 +214,9 @@ def test_samples_cannot_be_taken_for_real_invoices(pages):
 
 def test_only_the_qr_traps_wait_for_the_qr_check():
     waiting = {case.id for case in CASES if case.needs_qr_check}
-    assert waiting == {case.id for case in CASES if case.id.startswith("trap-qr_")}
+    qr_traps = {case.id for case in CASES if case.id.startswith("trap-qr_")}
+    # Nothing is wrong with these two. The photo is too bad for the QR code.
+    assert waiting == qr_traps | {"hard-focus", "hard-motion"}
 
 
 def test_amounts_keep_their_cents():
@@ -229,7 +239,8 @@ def test_qr_differs_from_the_page_only_where_the_answer_says(case):
 
 @each_case
 def test_qr_on_the_page_can_be_read_unless_it_should_not(case, pages):
-    readable = case.qr in ("match", "mismatch")
+    # On the page itself, before any photo.
+    readable = case.qr_url is not None and not case.stained
     assert pages.codes(case) == ([case.qr_url] if readable else [])
 
 

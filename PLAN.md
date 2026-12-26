@@ -95,9 +95,11 @@ Each one ends with passing tests and its own pull request.
    tested on hand-written JSON. No model calls yet, so it's free and fast.
 2. **Synthetic invoices.** *(Done.)* The generator for clean and trap invoices, with their correct
    answers: 27 clean, 25 traps and 4 unsupported documents. Seven of the traps need the QR
-   cross-check of milestone 4.
-3. **Extraction.** Adds to the schema the text each field was read from. The Claude call with structured outputs, checked against the current Claude
-   API docs before it's written.
+   cross-check of milestone 4. Milestone 3 added five clean invoices and one trap in bad photos.
+3. **Extraction.** *(Done, without a paid call.)* The Claude call with structured outputs, written
+   from the current API docs and tested with a fake client. Each field keeps the text it was read
+   from, and a new check compares the two. Claude fills in a separate form, because the API allows
+   16 nullable fields and an invoice has over 30. The samples gain six bad photos.
 4. **QR cross-check.** It has to cover what arithmetic can't: the CAE, the exchange rate, the date
    and the number. Look for QR codes only: left to find any barcode, the decoder also "sees" one
    in the text of some pages. The samples' codes use the host `sample.invalid`, which the eval has

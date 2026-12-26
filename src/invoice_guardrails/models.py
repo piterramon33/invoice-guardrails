@@ -75,23 +75,25 @@ class Recipient(_Model):
 
 
 class LineItem(_Model):
-    description: str
+    description: str | None = None
     quantity: Precise | None = None
     unit_price: Precise | None = None
     discount: Money = Field(default=Decimal(0), description="Amount taken off this line")
     vat_rate: Rate | None = None
-    amount: Money = Field(description="Line total as printed: before VAT on A, final on B and C")
+    amount: Money | None = Field(
+        default=None, description="Line total as printed: before VAT on A, final on B and C"
+    )
 
 
 class VatLine(_Model):
-    rate: Rate
+    rate: Rate | None = None
     base: Money | None = Field(default=None, description="Net amount taxed at this rate")
-    amount: Money
+    amount: Money | None = None
 
 
 class OtherTax(_Model):
-    description: str
-    amount: Money
+    description: str | None = None
+    amount: Money | None = None
 
 
 class Invoice(_Model):
@@ -135,6 +137,11 @@ class Invoice(_Model):
     authorization_type: AuthorizationType | None = None
     authorization_code: IdNumber | None = None
     authorization_expiry: date | None = None
+
+    # The text each field was read from, by path: 'issuer.cuit', 'items.0.amount'. A person can
+    # compare the two at a glance, and the `source_text` check compares them always. None when the
+    # invoice wasn't read from a page, as with one typed by hand.
+    source_text: dict[str, str] | None = None
 
 
 class Outcome(StrEnum):
