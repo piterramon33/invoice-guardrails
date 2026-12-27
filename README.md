@@ -6,8 +6,8 @@ goes to a person instead of the database. It pairs with
 AI safe for *reading* data, this one for *loading* it.
 
 **Status: milestone 3 of 7.** The invoice schema, the checks, a generator of synthetic invoices and
-the call that reads a PDF or a photo are done. **That call has only been tested against a fake
-client, so how well Claude reads these invoices hasn't been measured yet.** The QR cross-check, the
+the call that reads a PDF or a photo are done. **Its tests use a fake
+client. The real API has read three samples, so the accuracy hasn't been measured yet.** The QR cross-check, the
 API and the review queue come next: see [PLAN.md](PLAN.md).
 
 ## What it does today
@@ -76,8 +76,11 @@ and WebP files of up to 7.5 MB.
 
 ### What this doesn't show yet
 
-- **Accuracy and cost are unmeasured.** That is milestone 6. Nor has the real API accepted the form
-  yet: it was written from the documentation, and only a paid call can confirm it.
+- **Accuracy is unmeasured.** That is milestone 6. So far, Claude Opus 5.5 and Claude Haiku 5.5 have
+  each read three samples: a clean PDF, a folded photo and a trap. The API accepted the form, every
+  number, date and code was right, and the trap was caught. Each model also copied the product codes
+  into the descriptions of one invoice, and no check looks at those. Three samples are far too few to
+  call a result.
 - **Resistance to instructions printed on an invoice is unmeasured.** An invoice whose text talks
   Claude into a different but consistent set of numbers would pass the arithmetic. The QR code is
   what contradicts it, from milestone 4 on.

@@ -96,7 +96,7 @@ Each one ends with passing tests and its own pull request.
 2. **Synthetic invoices.** *(Done.)* The generator for clean and trap invoices, with their correct
    answers: 27 clean, 25 traps and 4 unsupported documents. Seven of the traps need the QR
    cross-check of milestone 4. Milestone 3 added five clean invoices and one trap in bad photos.
-3. **Extraction.** *(Done, without a paid call.)* The Claude call with structured outputs, written
+3. **Extraction.** *(Done, and tried on three samples.)* The Claude call with structured outputs, written
    from the current API docs and tested with a fake client. Each field keeps the text it was read
    from, and a new check compares the two. Claude fills in a separate form, because the API allows
    16 nullable fields and an invoice has over 30. The samples gain six bad photos.
