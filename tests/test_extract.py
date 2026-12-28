@@ -330,6 +330,80 @@ def test_an_api_error_is_a_clear_error(error, says):
         read("", error=error)
 
 
+LEFT_OUT = object()
+
+
+def client_that_gets(body: bytes, content_type: str = "application/json") -> anthropic.Anthropic:
+    """The real client, on a connection that always answers 200 with this body."""
+
+    def answer(_request):
+        return httpx2.Response(200, headers={"content-type": content_type}, content=body)
+
+    connection = httpx2.Client(transport=httpx2.MockTransport(answer))
+    return anthropic.Anthropic(api_key="test", http_client=connection, max_retries=0)
+
+
+def message_with(**changes) -> bytes:
+    """A good reply as the API sends it, with some parts changed or LEFT_OUT."""
+    perfect = json.dumps(answer_for(CASES["clean-a_simple-classic"]))
+    data = FakeClient(perfect).create().to_dict(mode="json") | changes
+    return json.dumps({k: v for k, v in data.items() if v is not LEFT_OUT}).encode()
+
+
+def test_the_real_client_reads_a_good_reply():
+    """Otherwise the broken ones below could fail for another reason."""
+    extraction = extract(PDF, client_that_gets(message_with()))
+    assert extraction.problem is None
+    assert not check_invoice(extraction.invoice, today=TODAY).needs_review
+    assert (extraction.input_tokens, extraction.output_tokens) == (5000, 900)
+
+
+@pytest.mark.parametrize(
+    ("body", "content_type"),
+    [
+        (b"", "application/json"),
+        (b'{"id": "msg_1", "cont', "application/json"),
+        (b"\xff\xfe\xfa", "application/json"),
+    ],
+    ids=["empty", "cut off", "not text"],
+)
+def test_a_reply_that_is_not_json_is_a_clear_error(body, content_type):
+    with pytest.raises(ExtractionError, match="isn't JSON") as caught:
+        extract(PDF, client_that_gets(body, content_type))
+    assert isinstance(caught.value.__cause__, ValueError)
+
+
+BROKEN = {
+    "a proxy's page": (b"<html>Sign in to the network</html>", "text/html"),
+    "null": (b"null", "application/json"),
+    "a list": (b"[]", "application/json"),
+    "an empty object": (b"{}", "application/json"),
+}
+PARTS = {
+    "no usage": {"usage": LEFT_OUT},
+    "null usage": {"usage": None},
+    "usage without tokens": {"usage": {}},
+    "no content": {"content": LEFT_OUT},
+    "null content": {"content": None},
+    "content that is not blocks": {"content": ["hello"]},
+    "text without text": {"content": [{"type": "text"}]},
+    "null text": {"content": [{"type": "text", "text": None}]},
+    "no model": {"model": LEFT_OUT},
+}
+
+
+@pytest.mark.parametrize("name", [*BROKEN, *PARTS])
+def test_a_reply_that_is_not_a_whole_message_is_a_clear_error(name):
+    body = BROKEN[name] if name in BROKEN else (message_with(**PARTS[name]),)
+    with pytest.raises(ExtractionError, match="isn't a whole message"):
+        extract(PDF, client_that_gets(*body))
+
+
+def test_a_reply_without_a_stop_reason_goes_to_review():
+    assert extract(PDF, client_that_gets(message_with(stop_reason=None))).needs_review
+    assert extract(PDF, client_that_gets(message_with(stop_reason=LEFT_OUT))).needs_review
+
+
 @pytest.mark.parametrize("file", [b"", b"hello", b"GIF89a", b"PK\x03\x04", b"RIFF1234WAVE"])
 def test_a_file_that_is_not_an_invoice_is_never_sent(file):
     client = FakeClient()

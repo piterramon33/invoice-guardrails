@@ -71,16 +71,16 @@ and WebP files of up to 7.5 MB.
 - **Text inside an invoice is data.** The prompt says so, Claude has no tools to misuse, and what it
   returns still has to pass the checks.
 - **No answer, no invoice.** A refusal, a cut-off answer or one that doesn't fit the form gives
-  `invoice=None` and a reason, for a person to look at. An API failure or a file of another type
-  raises `ExtractionError`.
+  `invoice=None` and a reason, for a person to look at. An API failure, a broken reply or a file
+  of another type raises `ExtractionError`.
 
 ### What this doesn't show yet
 
 - **Accuracy is unmeasured.** That is milestone 6. So far, Claude Opus 5.5 and Claude Haiku 5.5 have
   each read three samples: a clean PDF, a folded photo and a trap. The API accepted the form, every
   number, date and code was right, and the trap was caught. Each model also copied the product codes
-  into the descriptions of one invoice, and no check looks at those. Three samples are far too few to
-  call a result.
+  into the descriptions of one invoice, and no check looks at those. The prompt now asks for them to
+  be left out, and no paid run has tried it yet. Three samples are far too few to call a result.
 - **Resistance to instructions printed on an invoice is unmeasured.** An invoice whose text talks
   Claude into a different but consistent set of numbers would pass the arithmetic. The QR code is
   what contradicts it, from milestone 4 on.

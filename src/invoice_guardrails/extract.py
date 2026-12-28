@@ -4,7 +4,8 @@ One file, one request, one answer. What comes back is either a reading for the c
 no invoice at all:
 - A refusal, an answer cut off or one that doesn't fit the form gives an `Extraction` without an
   invoice, which can only go to review.
-- A file that isn't a PDF or an image, or an API that fails, raises `ExtractionError`.
+- A file that isn't a PDF or an image, an API that fails or a reply that isn't one of its messages
+  raises `ExtractionError`.
 
 This module doesn't know the checks. Their result never goes back to Claude: asked to fix a total
 that doesn't add up, a model would make the numbers agree and hide the problem.
@@ -13,6 +14,7 @@ that doesn't add up, a model would make the numbers agree and hide the problem.
 from __future__ import annotations
 
 import base64
+import json
 from dataclasses import dataclass
 from functools import cache
 from typing import Any
@@ -68,7 +70,8 @@ The fields:
 - vat_status: "Consumidor Final" is a status, not a name.
 - document_type: what kind of document identifies the buyer.
 - currency: ARCA's code, PES for pesos and DOL for US dollars.
-- items: one for each line, in order. discount is the amount taken off the line, not a percentage. \
+- items: one for each line, in order. description is the product or service without its code: a \
+"Código" column has no field here. discount is the amount taken off the line, not a percentage. \
 amount is the line's total as printed.
 - subtotal, net_taxed ("Importe Neto Gravado"), net_untaxed ("No Gravado"), exempt ("Exento"): \
 each only if its own label is printed.
@@ -147,6 +150,25 @@ def request(file: bytes, *, model: str = DEFAULT_MODEL, effort: str = DEFAULT_EF
     }
 
 
+def _is_whole(message: Any) -> bool:
+    """Whether the reply has the parts read below. The SDK doesn't check it: a proxy's HTML page
+    comes back as a string, and a missing part as an attribute that isn't there."""
+
+    def has(thing: Any, name: str, kind: type) -> bool:
+        return isinstance(getattr(thing, name, None), kind)
+
+    return (
+        isinstance(message, anthropic.types.Message)
+        and has(message, "model", str)
+        and has(message, "content", list)
+        and all(has(b, "type", str) for b in message.content)
+        and all(has(b, "text", str) for b in message.content if b.type == "text")
+        and has(message, "usage", anthropic.types.Usage)
+        and has(message.usage, "input_tokens", int)
+        and has(message.usage, "output_tokens", int)
+    )
+
+
 def _problem(message: anthropic.types.Message) -> str | None:
     """Why this answer can't be used, whatever it contains."""
     if message.stop_reason == "end_turn":
@@ -176,6 +198,10 @@ def extract(
         raise ExtractionError("the Claude API couldn't be reached, or took too long") from error
     except anthropic.AnthropicError as error:
         raise ExtractionError(f"the Claude API call failed: {type(error).__name__}") from error
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise ExtractionError("the Claude API's reply can't be read: it isn't JSON") from error
+    if not _is_whole(message):
+        raise ExtractionError("the Claude API's reply is broken: it isn't a whole message")
 
     invoice, problem = None, _problem(message)
     if problem is None:
