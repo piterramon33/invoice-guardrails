@@ -11,11 +11,13 @@ Two rules hold throughout:
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Iterator
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from typing import NamedTuple
+
+from pydantic import BaseModel
 
 from invoice_guardrails import rules
 from invoice_guardrails.cuit import is_valid_cuit
@@ -30,9 +32,11 @@ from invoice_guardrails.models import (
     VatStatus,
     Verdict,
 )
+from invoice_guardrails.source import ILLEGIBLE, supports
 
 ZERO = Decimal(0)
 HUNDRED = Decimal(100)
+ROWS_INCOMPLETE = "part of a line is missing, and required_fields says which"
 
 
 class InvoiceKey(NamedTuple):
@@ -120,8 +124,26 @@ def _net(inv: Invoice) -> Decimal | None:
 
 def _vat_total(inv: Invoice) -> Decimal:
     if inv.vat:
-        return sum((line.amount for line in inv.vat), ZERO)
+        return sum((line.amount or ZERO for line in inv.vat), ZERO)
     return inv.contained_vat or ZERO
+
+
+def _missing_in_rows(inv: Invoice) -> list[str]:
+    """What a line, a VAT line or another tax lacks. Without it no sum means anything."""
+    needed = [
+        *((f"items[{i}]", row, ("description", "amount")) for i, row in enumerate(inv.items)),
+        *((f"vat[{i}]", row, ("rate", "amount")) for i, row in enumerate(inv.vat)),
+        *(
+            (f"other_taxes[{i}]", row, ("description", "amount"))
+            for i, row in enumerate(inv.other_taxes)
+        ),
+    ]
+    return [
+        f"{path}.{name}"
+        for path, row, names in needed
+        for name in names
+        if getattr(row, name) in (None, "")
+    ]
 
 
 def _before_other_taxes(inv: Invoice, letter: str) -> tuple[Decimal, str] | None:
@@ -168,10 +190,48 @@ def _required_fields(ctx: _Context) -> CheckResult:
         required["net_taxed" if ctx.letter == "A" else "subtotal"] = None
 
     missing = [name for name, value in required.items() if value in (None, "", [])]
+    missing += _missing_in_rows(inv)
     findings = _Findings.none()
     if missing:
         findings.add(f"missing or unreadable: {', '.join(missing)}", *missing)
     return findings.result("required_fields", "every required field is there")
+
+
+def _values(node: BaseModel, path: str = "", field: str = "") -> Iterator[tuple[str, str, object]]:
+    """Every single value of an invoice: its path in `source_text`, its field name, and it."""
+    for name in type(node).model_fields:
+        value = getattr(node, name)
+        here, shown = f"{path}{name}", f"{field}{name}"
+        if name == "source_text":
+            continue
+        if isinstance(value, list):
+            for i, row in enumerate(value):
+                yield from _values(row, f"{here}.{i}.", f"{shown}[{i}].")
+        elif isinstance(value, BaseModel):
+            yield from _values(value, f"{here}.", f"{shown}.")
+        else:
+            yield here, shown, value
+
+
+def _source_text(ctx: _Context) -> CheckResult:
+    """Every value is the one its source text says, and every text gave a value."""
+    source = ctx.invoice.source_text
+    if source is None:
+        return _skipped("source_text", "the invoice wasn't read from a page")
+    findings = _Findings.none()
+    for path, field, value in _values(ctx.invoice):
+        text = source.get(path)
+        if value is None or value is False:
+            if text:
+                findings.add(f"{field} can't be read from {text!r}", field)
+        elif text is None:
+            # A line without a discount has a zero that nobody read.
+            if not (path.endswith(".discount") and value == 0):
+                findings.add(f"{field} is {value}, and no text says so", field)
+        # The currency is ARCA's code, 060 for euros, and the page prints a name or a symbol.
+        elif ILLEGIBLE in text or (path != "currency" and not supports(text, value)):
+            findings.add(f"{field} is {value}, and its text says {text!r}", field)
+    return findings.result("source_text", "every value is what its text says")
 
 
 def _type_letter(ctx: _Context) -> CheckResult:
@@ -329,7 +389,7 @@ def _line_amounts(ctx: _Context) -> CheckResult:
     findings = _Findings.none()
     checked = 0
     for i, item in enumerate(ctx.invoice.items):
-        if item.quantity is None or item.unit_price is None:
+        if item.quantity is None or item.unit_price is None or item.amount is None:
             continue
         checked += 1
         expected = item.quantity * item.unit_price - item.discount
@@ -339,7 +399,7 @@ def _line_amounts(ctx: _Context) -> CheckResult:
                 f"items[{i}]",
             )
     if not checked:
-        return _skipped(name, "no line shows both quantity and unit price")
+        return _skipped(name, "no line shows quantity, unit price and amount")
     return findings.result(name, f"{checked} line(s) match quantity and price")
 
 
@@ -358,6 +418,8 @@ def _line_sum(ctx: _Context) -> CheckResult:
     expected = _before_other_taxes(inv, ctx.letter)
     if expected is None or not inv.items:
         return _skipped("line_sum", "no lines, or nothing to compare them with")
+    if _missing_in_rows(inv):
+        return _skipped("line_sum", ROWS_INCOMPLETE)
     target, field = expected
     found = sum((item.amount for item in inv.items), ZERO)
     findings = _Findings.none()
@@ -376,6 +438,8 @@ def _total(ctx: _Context) -> CheckResult:
     expected = _before_other_taxes(inv, ctx.letter)
     if inv.total is None or expected is None:
         return _skipped("total", "total or its parts missing")
+    if _missing_in_rows(inv):
+        return _skipped("total", ROWS_INCOMPLETE)
     findings = _Findings.none()
     other = sum((tax.amount for tax in inv.other_taxes), ZERO)
     net = _net(inv)
@@ -422,7 +486,8 @@ def _vat_rates(ctx: _Context) -> CheckResult:
     for name, rate in rates:
         if rate is not None and rate not in rules.VAT_RATES:
             findings.add(f"{rate}% isn't a VAT rate", name)
-    if len({line.rate for line in inv.vat}) < len(inv.vat):
+    printed = [line.rate for line in inv.vat if line.rate is not None]
+    if len(set(printed)) < len(printed):
         findings.add("the same VAT rate appears twice", "vat")
     return findings.result("vat_rates", "every VAT rate exists")
 
@@ -466,6 +531,8 @@ def _vat_amounts(ctx: _Context) -> CheckResult:
     inv = ctx.invoice
     if not inv.vat or ctx.letter == "C":
         return _skipped(name, "no VAT lines to check")
+    if _missing_in_rows(inv):
+        return _skipped(name, ROWS_INCOMPLETE)
 
     findings = _Findings.none()
     lines = max(1, len(inv.items))
@@ -512,6 +579,8 @@ def _contained_vat(ctx: _Context) -> CheckResult:
     inv = ctx.invoice
     if inv.contained_vat is None or ctx.letter == "C":
         return _skipped(name, "no contained VAT to check")
+    if _missing_in_rows(inv):
+        return _skipped(name, ROWS_INCOMPLETE)
     findings = _Findings.none()
     contained = inv.contained_vat + (inv.contained_indirect_taxes or ZERO)
     if inv.total is not None and contained > inv.total:
@@ -681,6 +750,7 @@ def _duplicate(ctx: _Context) -> CheckResult:
 
 CHECKS: tuple[Callable[[_Context], CheckResult], ...] = (
     _required_fields,
+    _source_text,
     _type_letter,
     _numbering,
     _type_parties,

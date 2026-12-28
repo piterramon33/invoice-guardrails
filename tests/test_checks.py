@@ -42,8 +42,9 @@ def test_broken_invoice_fails_only_the_check_it_breaks(case):
 def test_every_check_has_an_invoice_that_fails_it():
     covered = {name for case in FAILING for name in case["fails"]}
     checks = {f.__name__.lstrip("_") for f in CHECKS}
-    # `duplicate` needs invoices already loaded, so it is tested below.
-    assert checks - covered == {"duplicate"}
+    # `duplicate` needs invoices already loaded, so it is tested below. `source_text` needs an
+    # invoice read from a page, so it is tested in test_source.py and test_extract.py.
+    assert checks - covered == {"duplicate", "source_text"}
 
 
 # --- unsupported documents ----------------------------------------------------------------------
