@@ -4,8 +4,10 @@ import ast
 import io
 import json
 import socket
+from math import ceil
 from pathlib import Path
 
+import pypdfium2
 import pytest
 import zxingcpp
 from PIL import Image
@@ -172,13 +174,21 @@ def test_a_pdf_with_too_many_pages():
     assert f"{MAX_PAGES + 1} pages" in reading.problem
 
 
-@pytest.mark.parametrize("size", [(14400, 14400), (200000, 200000), (300000, 5), (0.1, 0.1)])
+@pytest.mark.parametrize(
+    "size",
+    [(14400, 14400), (200000, 200000), (300000, 5), (0.1, 0.1), (30_000_000, 0.01), (0.01, 9e8)],
+)
 def test_a_page_of_any_size_is_drawn_within_the_limit(size, monkeypatch):
-    drawn = []
-    decode = qr_file._decode
-    monkeypatch.setattr(qr_file, "_decode", lambda im: drawn.append(im.size) or decode(im))
-    read_qr(pdf((), size=size))
-    assert all(width * height <= MAX_PIXELS * 1.01 for width, height in drawn)
+    """Also a sliver: drawing rounds each side up, so its area in points says little."""
+    asked = []
+
+    def render(page, scale, **_kwargs):
+        asked.append(ceil(page.get_width() * scale) * ceil(page.get_height() * scale))
+        raise ValueError("measured, not drawn")
+
+    monkeypatch.setattr(pypdfium2.PdfPage, "render", render)
+    assert read_qr(pdf((), size=size)).code is None
+    assert all(pixels <= MAX_PIXELS for pixels in asked), asked
 
 
 @pytest.mark.parametrize("side", [7200, 14000])

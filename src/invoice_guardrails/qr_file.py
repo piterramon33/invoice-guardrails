@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import io
 from collections.abc import Collection
-from math import sqrt
+from math import ceil, sqrt
 from threading import Lock
 
 import pypdfium2
@@ -57,6 +57,17 @@ def _decode(image: Image.Image) -> list[str]:
     return [code.text for code in found]
 
 
+def _fitting(size: tuple[float, float], scale: float) -> float:
+    """This scale, or a smaller one if the page would have too many pixels. It can be any size."""
+    width, height = size
+    if width * height > 0:
+        # A little below the limit, because drawing rounds each side up to a whole pixel.
+        scale = min(scale, 0.99 * sqrt(MAX_PIXELS / (width * height)))
+    if ceil(width * scale) * ceil(height * scale) > MAX_PIXELS:
+        raise _Unusable("the PDF has a page too long to draw")
+    return scale
+
+
 def _in_pdf(file: bytes, scale: float) -> list[str]:
     texts: list[str] = []
     with _pdfium:
@@ -68,14 +79,11 @@ def _in_pdf(file: bytes, scale: float) -> list[str]:
             if len(document) > MAX_PAGES:
                 raise _Unusable(f"the PDF has {len(document)} pages, and the limit is {MAX_PAGES}")
             for page in document:
-                width, height = page.get_size()
-                # A page can claim to be any size, so a huge one gets fewer pixels per point.
-                fits = sqrt(MAX_PIXELS / max(width * height, 1))
-                bitmap = page.render(scale=min(scale, fits), grayscale=True)
+                bitmap = page.render(scale=_fitting(page.get_size(), scale), grayscale=True)
                 texts += _decode(bitmap.to_pil())
                 bitmap.close()
                 page.close()
-        except (pypdfium2.PdfiumError, ValueError) as error:
+        except (pypdfium2.PdfiumError, ValueError, OverflowError, MemoryError) as error:
             raise _Unusable("a page of the PDF can't be drawn") from error
         finally:
             document.close()
