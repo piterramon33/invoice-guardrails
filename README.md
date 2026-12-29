@@ -143,6 +143,10 @@ the currency, the exchange rate, the recipient's document, and the authorization
   read, so the reason names both. A blurry photo of a good invoice goes to review too.
 - **The amounts and the rate must match exactly.** If a page prints a rounded exchange rate and the
   code has all its decimals, the invoice goes to review.
+- **A second, much smaller ARCA code in the same PDF can be missed.** Pages are drawn again with more
+  detail only if the first pass found no ARCA code.
+- **Reading a file has no time limit,** only the limits on pages and pixels. A PDF of 20 blank A4 pages
+  took about 6 seconds on a laptop, because without a code every page is drawn twice.
 - **It has only read made-up codes,** apart from the text of ARCA's own example. Real ones may be
   written in ways the specification doesn't allow, and those would go to review.
 
