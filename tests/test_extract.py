@@ -14,10 +14,9 @@ from anthropic.types import Message
 from evals.synthetic.dataset import build
 from evals.synthetic.generate import write
 from invoice_guardrails import extract as module
-from invoice_guardrails.checks import check_invoice
 from invoice_guardrails.extract import MAX_BYTES, ExtractionError, extract, request
 from invoice_guardrails.reading import Reading, to_invoice
-from tests.cases import TODAY
+from tests.cases import caught_without_the_qr, check_read
 from tests.test_source import as_read
 
 CASES = {case.id: case for case in build()}
@@ -99,7 +98,7 @@ def test_a_perfect_answer_gives_the_invoice_and_its_verdict(case):
     assert extraction.problem is None
     assert extraction.invoice.model_copy(update={"source_text": None}) == case.invoice
     if not case.duplicate_of:
-        report = check_invoice(extraction.invoice, today=TODAY)
+        report = check_read(extraction.invoice)
         assert (report.verdict, tuple(report.failed)) == (case.verdict, case.failed_checks)
 
 
@@ -141,7 +140,7 @@ def test_a_field_that_cannot_be_read_is_missing_and_goes_to_review(path, field, 
     for part in path.split("."):
         value = value[int(part)] if part.isdigit() else getattr(value, part)
     assert value is None
-    report = check_invoice(extraction.invoice, today=TODAY)
+    report = check_read(extraction.invoice)
     failed = {r.check: r.fields for r in report.results if r.outcome == "failed"}
     assert field in failed["required_fields"]
     assert ("source_text" in failed) is bool(text)
@@ -150,7 +149,7 @@ def test_a_field_that_cannot_be_read_is_missing_and_goes_to_review(path, field, 
 def test_an_optional_field_that_cannot_be_read_goes_to_review_too():
     """Nothing requires a discount. Without this, half a number would become a zero."""
     data = changed("clean-a_mixed-classic", "items.0.discount", {"text": "2?0,00", "value": ""})
-    report = check_invoice(read(data).invoice, today=TODAY)
+    report = check_read(read(data).invoice)
     assert "source_text" in report.failed
 
 
@@ -169,12 +168,12 @@ def test_a_value_that_does_not_convert_is_reported_and_not_repaired(path, text, 
     data = changed("clean-a_simple-classic", path, {"text": text, "value": value})
     invoice = read(data).invoice
     assert invoice.source_text[path] == (text or value)
-    assert "source_text" in check_invoice(invoice, today=TODAY).failed
+    assert "source_text" in check_read(invoice).failed
 
 
 def test_a_value_with_no_text_goes_to_review():
     data = changed("clean-a_simple-classic", "exempt", {"text": "", "value": "0.00"})
-    assert check_invoice(read(data).invoice, today=TODAY).failed == ["source_text"]
+    assert check_read(read(data).invoice).failed == ["source_text"]
 
 
 def test_a_reading_with_no_text_at_all_is_not_taken_for_one_typed_by_hand():
@@ -188,7 +187,7 @@ def test_a_reading_with_no_text_at_all_is_not_taken_for_one_typed_by_hand():
                 blank(value)
 
     blank(data)
-    assert "source_text" in check_invoice(read(data).invoice, today=TODAY).failed
+    assert "source_text" in check_read(read(data).invoice).failed
 
 
 SWEPT = ("clean-a_mixed-classic", "clean-b_consumer-modern", "clean-c_services-ticket")
@@ -215,8 +214,8 @@ def test_any_field_can_be_half_legible_and_the_invoice_still_reaches_a_person(ca
             bad = "a?b"
         else:
             bad = {"text": "1?,?0", "value": "none" if held["value"].isalpha() else ""}
-        report = check_invoice(read(changed(case_id, path, bad)).invoice, today=TODAY)
-        assert report.needs_review, path
+        report = check_read(read(changed(case_id, path, bad)).invoice)
+        assert caught_without_the_qr(report), path
 
 
 HOSTILE = (
@@ -239,7 +238,7 @@ def test_a_strange_value_never_breaks_the_checks_nor_passes_them(case_id, value)
         if isinstance(held, str):
             continue  # free text, which no check compares
         data = changed(case_id, path, {"text": "12,00", "value": value})
-        assert check_invoice(read(data).invoice, today=TODAY).needs_review, path
+        assert caught_without_the_qr(check_read(read(data).invoice)), path
 
 
 def test_rows_with_nothing_in_them_go_to_review():
@@ -248,7 +247,7 @@ def test_rows_with_nothing_in_them_go_to_review():
         for row in data[rows]:
             for name, held in row.items():
                 row[name] = "" if isinstance(held, str) else {"text": "", "value": ""}
-    assert "required_fields" in check_invoice(read(data).invoice, today=TODAY).failed
+    assert "required_fields" in check_read(read(data).invoice).failed
 
 
 def test_an_empty_page_gives_an_empty_invoice():
@@ -263,13 +262,13 @@ def test_an_empty_page_gives_an_empty_invoice():
     DEFS = whole["$defs"]
     invoice = read(blank(whole)).invoice
     assert invoice.total is None and invoice.issuer.vat_status is None and invoice.items == []
-    assert check_invoice(invoice, today=TODAY).needs_review
+    assert check_read(invoice).needs_review
 
 
 def test_options_may_come_back_in_another_case():
     status = {"text": "IVA Responsable Inscripto", "value": "Responsable_Inscripto"}
     data = changed("clean-a_simple-classic", "issuer.vat_status", status)
-    assert not check_invoice(read(data).invoice, today=TODAY).needs_review
+    assert not check_read(read(data).invoice).needs_review
 
 
 # --- no usable answer ---------------------------------------------------------------------------
@@ -354,7 +353,7 @@ def test_the_real_client_reads_a_good_reply():
     """Otherwise the broken ones below could fail for another reason."""
     extraction = extract(PDF, client_that_gets(message_with()))
     assert extraction.problem is None
-    assert not check_invoice(extraction.invoice, today=TODAY).needs_review
+    assert not check_read(extraction.invoice).needs_review
     assert (extraction.input_tokens, extraction.output_tokens) == (5000, 900)
 
 
@@ -426,7 +425,7 @@ def test_one_file_is_one_request_with_no_way_back():
     """Also when the checks fail: there is nowhere to send their result."""
     client = FakeClient(answer_for(CASES["trap-total_swapped"]))
     invoice = extract(PDF, client).invoice
-    assert check_invoice(invoice, today=TODAY).failed == ["total"]
+    assert check_read(invoice).failed == ["total"]
     (asked,) = client.asked
     assert [message["role"] for message in asked["messages"]] == ["user"]
     assert "tools" not in asked and "fallbacks" not in asked
@@ -437,7 +436,8 @@ def test_the_call_does_not_know_the_checks_or_the_answers():
         tree = ast.parse(Path(module.__file__).with_name(f"{name}.py").read_text("utf-8"))
         imported = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
         imported |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-        assert not [m for m in imported if m and ("checks" in m or "evals" in m or "source" in m)]
+        for name in ("checks", "evals", "source", "qr"):
+            assert not [m for m in imported if m and name in m]
 
 
 @pytest.mark.parametrize("case_id", ["trap-total_swapped", "trap-c_with_vat", "unsupported-fce_a"])

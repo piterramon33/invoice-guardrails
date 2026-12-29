@@ -4,6 +4,7 @@ The README has the URL behind every short name used here:
 RG 1415    what an invoice must show, who issues A, B and C, and how they are numbered
 RG 4291    electronic invoices and the CAE
 RG 5614    consumer tax transparency (Law 27.743)
+RG 1492    tables of codes, such as the kinds of identity document
 WSFEv1     developer manual of the web service that authorizes invoices, by field or number
 """
 
@@ -12,7 +13,18 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
-from invoice_guardrails.models import VatStatus
+from invoice_guardrails.models import DocumentType, VatStatus
+
+# --- what identifies a recipient (RG 1492 table of documents, also DocTipo in WSFEv1) -------------
+
+# The other codes are old provincial ids, which the schema calls OTHER.
+DOCUMENT_TYPES = {
+    80: DocumentType.CUIT,
+    86: DocumentType.CUIL,
+    87: DocumentType.CDI,
+    94: DocumentType.PASSPORT,
+    96: DocumentType.DNI,
+}
 
 # --- document types (ARCA table "Tipos de Comprobantes") ---------------------------------------
 

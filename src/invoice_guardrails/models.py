@@ -174,8 +174,18 @@ class CheckReport(_Model):
     results: list[CheckResult]
 
     @property
+    def cross_checked(self) -> bool:
+        """Whether the invoice was compared with its QR code, and agrees with it."""
+        return any(r.check == "qr_code" and r.outcome is Outcome.PASSED for r in self.results)
+
+    @property
     def needs_review(self) -> bool:
-        return self.verdict is not Verdict.PASSED
+        """Whether a person has to look before it's saved.
+
+        The verdict isn't enough. Without a file there is no QR code to compare, and the checks can
+        all pass on an invoice whose date or CAE is wrong.
+        """
+        return not (self.verdict is Verdict.PASSED and self.cross_checked)
 
     @property
     def failed(self) -> list[str]:

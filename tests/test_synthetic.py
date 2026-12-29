@@ -16,7 +16,7 @@ from PIL import Image
 from evals.synthetic import qr
 from evals.synthetic.content import TODAY
 from evals.synthetic.dataset import LAYOUTS, build
-from evals.synthetic.generate import manifest, write
+from evals.synthetic.generate import manifest
 from evals.synthetic.layouts import STYLES, _Page, draw
 from evals.synthetic.photos import CONDITIONS, photograph
 from evals.synthetic.printing import LABELS, STAMP, printed
@@ -248,8 +248,8 @@ def test_qr_on_the_page_can_be_read_unless_it_should_not(case, pages):
 
 
 @pytest.mark.parametrize("case", PHOTOS, ids=lambda c: c.id)
-def test_qr_can_be_read_in_the_photo_unless_it_should_not(case, tmp_path):
-    with Image.open(write(case, tmp_path)) as photo:
+def test_qr_can_be_read_in_the_photo_unless_it_should_not(case, sample_file):
+    with Image.open(sample_file(case)) as photo:
         readable = case.qr in ("match", "mismatch")
         assert codes_in(photo) == ([case.qr_url] if readable else [])
 

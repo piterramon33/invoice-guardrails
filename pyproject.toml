@@ -7,17 +7,17 @@ license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = [
     "anthropic>=2.25.0",
+    "pillow>=13.0.0",
     "pydantic>=2.7",
+    "pypdfium2>=5.16.0",
+    "zxing-cpp>=3.2.2",
 ]
 
 [dependency-groups]
 dev = [
-    "pillow>=13.0.0",
-    "pypdfium2>=5.16.0",
     "pytest>=8.0",
     "reportlab>=5.2.0",
     "ruff>=0.6",
-    "zxing-cpp>=3.2.2",
 ]
 
 [build-system]

@@ -6,7 +6,8 @@ already loaded are arguments, so the same input always gives the same report.
 Two rules hold throughout:
 - Missing data is a failure, never a pass. A check whose input isn't there is skipped only
   because another one (usually `required_fields`) has already failed for it.
-- Nothing is corrected. A check says what doesn't add up and which fields are involved.
+- Nothing is corrected. A check says what doesn't add up and which fields are involved. That
+  includes the QR code: what it says is compared, and never used to fill in a field.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ from invoice_guardrails.models import (
     VatStatus,
     Verdict,
 )
+from invoice_guardrails.qr import QrReading
 from invoice_guardrails.source import ILLEGIBLE, supports
 
 ZERO = Decimal(0)
@@ -69,6 +71,7 @@ class _Context:
     letter: str  # from the document code, which `type_letter` compares with the printed letter
     today: date
     known_keys: Collection[InvoiceKey]
+    qr: QrReading | None
 
 
 @dataclass
@@ -732,6 +735,77 @@ def _authorization_expiry(ctx: _Context) -> CheckResult:
     return findings.result(name, "the CAE doesn't expire before the invoice's date")
 
 
+def _shown(value: object) -> object:
+    """A value for a message: figures with two decimals, or more only if they mean something."""
+    if value is None:
+        return "missing"
+    if not isinstance(value, Decimal):
+        return value
+    whole, _, decimals = f"{value:f}".partition(".")
+    return f"{whole}.{decimals.rstrip('0'):0<2}"
+
+
+def _same_id(printed: str | None, number: int) -> bool:
+    """Whether an id on the page is this number. The code's JSON can't hold leading zeros."""
+    return printed is not None and printed.lstrip("0") == str(number)
+
+
+def _qr_code(ctx: _Context) -> CheckResult:
+    """The page agrees with its QR code (QR specification, version 1).
+
+    A difference is a misread, a mistake or a changed invoice, and nothing here can tell which. A
+    field missing on the page counts as one: the code has it, so the page should too.
+    """
+    name = "qr_code"
+    inv = ctx.invoice
+    findings = _Findings.none()
+    if ctx.qr is None:
+        if inv.source_text is None:
+            return _skipped(name, "no file was given, so there is no QR code to compare")
+        findings.add("the invoice was read from a file, and nobody looked for its QR code")
+        return findings.result(name, "")
+    code = ctx.qr.code
+    if code is None:
+        findings.add(ctx.qr.problem)
+        return findings.result(name, "")
+
+    def compare(field: str, page: object, in_code: object, same: bool | None = None) -> None:
+        if not (page == in_code if same is None else same):
+            findings.add(
+                f"{field} is {_shown(page)}, and the QR code says {_shown(in_code)}", field
+            )
+
+    def compare_id(field: str, page: str | None, in_code: int) -> None:
+        compare(field, page, in_code, _same_id(page, in_code))
+
+    compare("issue_date", inv.issue_date, code.issue_date)
+    compare_id("issuer.cuit", inv.issuer.cuit, code.issuer_cuit)
+    compare("point_of_sale", inv.point_of_sale, code.point_of_sale)
+    compare("document_code", inv.document_code, code.document_code)
+    compare("number", inv.number, code.number)
+    compare("total", inv.total, code.total)
+    compare("currency", inv.currency, code.currency)
+    rate = inv.exchange_rate
+    if rate is None and inv.currency == rules.LOCAL_CURRENCY:
+        rate = Decimal(1)  # invoices in pesos don't print it, and the code must say 1
+    compare("exchange_rate", rate, code.exchange_rate)
+    compare("authorization_type", inv.authorization_type, code.authorization_type)
+    compare_id("authorization_code", inv.authorization_code, code.authorization_code)
+
+    # The specification has the recipient only "where it applies", and doesn't say when that is. If
+    # one side names one and the other doesn't, a person looks.
+    kind, number = "recipient.document_type", "recipient.document_number"
+    recipient = inv.recipient
+    if code.recipient is not None:
+        code_kind, code_number = code.recipient
+        in_code = rules.DOCUMENT_TYPES.get(code_kind, DocumentType.OTHER)
+        compare(kind, recipient.document_type, in_code)
+        compare_id(number, recipient.document_number, code_number)
+    elif recipient.document_number:
+        findings.add(f"{number} is {recipient.document_number}, and the QR code has none", number)
+    return findings.result(name, "the page agrees with its QR code")
+
+
 def _duplicate(ctx: _Context) -> CheckResult:
     key = invoice_key(ctx.invoice)
     if key is None:
@@ -769,6 +843,7 @@ CHECKS: tuple[Callable[[_Context], CheckResult], ...] = (
     _dates,
     _authorization_code,
     _authorization_expiry,
+    _qr_code,
     _duplicate,
 )
 
@@ -802,15 +877,24 @@ def _document_type(inv: Invoice) -> tuple[Verdict, CheckResult]:
 
 
 def check_invoice(
-    invoice: Invoice, *, today: date, known_keys: Collection[InvoiceKey] = frozenset()
+    invoice: Invoice,
+    *,
+    today: date,
+    known_keys: Collection[InvoiceKey] = frozenset(),
+    qr: QrReading | None = None,
 ) -> CheckReport:
-    """Run every check. Only a report whose verdict is `passed` may be saved without a person."""
+    """Run every check. An invoice may be saved without a person only if `needs_review` is False.
+
+    `qr` is what `read_qr` found in the invoice's file. Without it nothing was cross-checked: an
+    invoice typed by hand can still get the verdict `passed`, but it needs review. One that was read
+    from a file fails, because then somebody forgot to look for the code.
+    """
     verdict, document_type = _document_type(invoice)
     if verdict is not Verdict.PASSED:
         return CheckReport(verdict=verdict, results=[document_type])
 
     letter = rules.SUPPORTED_CODES[invoice.document_code]
-    ctx = _Context(invoice=invoice, letter=letter, today=today, known_keys=known_keys)
+    ctx = _Context(invoice=invoice, letter=letter, today=today, known_keys=known_keys, qr=qr)
     results = [document_type, *(check(ctx) for check in CHECKS)]
     failed = any(r.outcome is Outcome.FAILED for r in results)
     return CheckReport(verdict=Verdict.FAILED if failed else Verdict.PASSED, results=results)

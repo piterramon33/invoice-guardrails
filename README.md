@@ -5,10 +5,10 @@ goes to a person instead of the database. It pairs with
 [text-to-sql-guardrails](https://github.com/piterramon33/text-to-sql-guardrails): that one makes
 AI safe for *reading* data, this one for *loading* it.
 
-**Status: milestone 3 of 7.** The invoice schema, the checks, a generator of synthetic invoices and
-the call that reads a PDF or a photo are done. **Its tests use a fake
-client. The real API has read three samples, so the accuracy hasn't been measured yet.** The QR cross-check, the
-API and the review queue come next: see [PLAN.md](PLAN.md).
+**Status: milestone 4 of 7.** Done: the invoice schema, the checks, a generator of synthetic
+invoices, the call that reads a PDF or a photo, and the cross-check with the invoice's QR code. **The
+call's tests use a fake client. The real API has read three samples, so the accuracy hasn't been
+measured yet.** The API and the review queue come next: see [PLAN.md](PLAN.md).
 
 ## What it does today
 
@@ -21,7 +21,8 @@ invoice = Invoice.model_validate_json(open("tests/invoices/valid/a_two_rates.jso
 report = check_invoice(invoice, today=date(2026, 12, 15))
 
 report.verdict       # "passed", "failed" or "unsupported"
-report.needs_review  # True for anything but "passed"
+report.cross_checked # whether it was compared with its QR code, and agrees. Here there is no file
+report.needs_review  # False only if the verdict is "passed" and it was cross-checked
 report.failed        # e.g. ["total", "issuer_cuit"]
 report.results       # every check, with a message and the fields involved
 ```
@@ -35,6 +36,8 @@ report.results       # every check, with a message and the fields involved
 | [`source.py`](src/invoice_guardrails/source.py) | Whether a value is what its source text says. |
 | [`reading.py`](src/invoice_guardrails/reading.py) | The form Claude fills in, and how it becomes an invoice. |
 | [`extract.py`](src/invoice_guardrails/extract.py) | The call to Claude. |
+| [`qr.py`](src/invoice_guardrails/qr.py) | What ARCA's QR code says, and why any other text isn't one. |
+| [`qr_file.py`](src/invoice_guardrails/qr_file.py) | Finds the QR code in a PDF or a photo, without Claude. |
 
 Invoices A, B and C (codes 1, 6 and 11) are supported. Everything else, such as credit and debit
 notes, export invoices (E), M, MiPyME credit invoices (FCE) and pre-printed invoices with a CAI,
@@ -82,8 +85,8 @@ and WebP files of up to 7.5 MB.
   into the descriptions of one invoice, and no check looks at those. The prompt now asks for them to
   be left out, and no paid run has tried it yet. Three samples are far too few to call a result.
 - **Resistance to instructions printed on an invoice is unmeasured.** An invoice whose text talks
-  Claude into a different but consistent set of numbers would pass the arithmetic. The QR code is
-  what contradicts it, from milestone 4 on.
+  Claude into a different but consistent set of numbers would pass the arithmetic. The QR code
+  contradicts it if they change anything the code carries.
 - **A PDF may hold text that nobody sees,** such as white on white. Claude gets it too, and nothing
   here detects it.
 - **The source text comes from Claude as well.** The check catches a value that differs from its
@@ -96,6 +99,56 @@ and WebP files of up to 7.5 MB.
   review for nothing.
 - **The form has no confidence score.** A model's own estimate of its certainty isn't evidence, so
   only the checks decide.
+
+## Cross-checking the QR code
+
+Every electronic invoice carries a QR code with its main data. Plain code reads it from the file and
+compares it with what Claude read, so two independent readings have to agree.
+
+```python
+from invoice_guardrails.qr_file import read_qr
+
+file = open("invoice.pdf", "rb").read()
+extraction = extract(file, client)
+if extraction.invoice:  # without one, a person looks at the file
+    report = check_invoice(extraction.invoice, today=date.today(), qr=read_qr(file))
+```
+
+It compares the date, the issuer's CUIT, the point of sale, the document code, the number, the total,
+the currency, the exchange rate, the recipient's document, and the authorization's type and number.
+
+- **A difference goes to review with both values.** It may be a misread, a mistake or a changed
+  invoice, and the code can't tell which. Nothing is corrected or filled in from the QR code, and
+  nothing from it is sent to Claude.
+- **The link is never opened.** Its text is taken apart, and nothing here uses the network.
+- **Only ARCA's two addresses count,** `www.arca.gob.ar/fe/qr/` and the older
+  `www.afip.gob.ar/fe/qr/`, compared whole. `www.arca.gob.ar.example.com` isn't ARCA's. Other codes,
+  such as one for paying, are ignored.
+- **What it says is untrusted.** Broken data, a repeated or missing field, a wrong type, an unknown
+  version or two different ARCA codes in one file go to review, each with its reason.
+- **Forgetting it can't let an invoice through.** One read from a file fails without its QR result.
+  One typed by hand can pass the checks, but `needs_review` stays true.
+- **If only one side names a recipient, it goes to review.** The specification says the code has one
+  "where it applies", and not when that is.
+- **Files have limits:** 20 pages, and 50 million pixels for each page or image. A damaged file or a
+  PDF with a password gives a reason, not an exception.
+
+### What it can't tell you
+
+- **A code that agrees doesn't prove the invoice is real.** Anyone can print a QR code that matches a
+  fake page. Only ARCA can confirm a CAE, and asking it is out of scope.
+- **Some fields aren't in the code:** the lines, the VAT, the other taxes, the names and the CAE's
+  expiry date. They still depend on the other checks.
+- **Missing or unreadable, it can't say which.** The decoder leaves no trace of a code it couldn't
+  read, so the reason names both. A blurry photo of a good invoice goes to review too.
+- **The amounts and the rate must match exactly.** If a page prints a rounded exchange rate and the
+  code has all its decimals, the invoice goes to review.
+- **A second, much smaller ARCA code in the same PDF can be missed.** Pages are drawn again with more
+  detail only if the first pass found no ARCA code.
+- **Reading a file has no time limit,** only the limits on pages and pixels. A PDF of 20 blank A4 pages
+  took about 6 seconds in one test, because without a code every page is drawn twice.
+- **It has only read made-up codes,** apart from the text of ARCA's own example. Real ones may be
+  written in ways the specification doesn't allow, and those would go to review.
 
 ## The checks
 
@@ -121,6 +174,7 @@ and WebP files of up to 7.5 MB.
 | `dates` | The issue date is one ARCA could have authorized by today. |
 | `authorization_code` | The CAE has 14 digits. |
 | `authorization_expiry` | The CAE doesn't expire before the invoice's date. This project's own rule, not ARCA's: see [Still open](#still-open). |
+| `qr_code` | The page agrees with its QR code. Skipped when there is no file: see [above](#cross-checking-the-qr-code). |
 | `duplicate` | Same issuer, point of sale, document type and number not loaded before. |
 
 ### Rounding
@@ -156,17 +210,21 @@ always gives the same invoices.
 | Clean | 27 | Nine situations in three layouts: one or two VAT rates, a Monotributo or exempt buyer, dollars, eighteen lines, services, consumers with and without a name. They must be saved. |
 | Clean, in a bad photo | 5 | Out of focus, moved, folded in four, in the dark, and from the foot of the page. A person can still read them. In the first the QR code can't be read, so that one must go to review. |
 | Trap, caught by the checks | 19 | One thing wrong in each: a total, a CUIT, a VAT rate, a missing legend, a line, a date, the CAE, a duplicate. One is also a dark photo, too grainy for its QR code. |
-| Trap, waiting for the QR cross-check | 7 | The page agrees with itself, and only the QR code gives it away, or is missing or stained. The checks alone would save these today. |
+| Trap, caught by the QR code | 7 | The page agrees with itself, and only the QR code gives it away, or is missing or stained. The other checks alone would save these. |
 | Unsupported | 4 | Credit notes A and C, a MiPyME credit invoice and an export invoice. |
 
 - **The answer is what is printed, mistakes included.** On a trap with a wrong total, the wrong
   total is the correct reading. A model that quietly fixes it gets it wrong.
 - **Expected results are written by hand** in [`dataset.py`](evals/synthetic/dataset.py), never
   filled in by the checks. The tests compare the two. They also look for every value of the answer
-  in the text of its PDF, and read the QR code back from every page and photo.
+  in the text of its PDF, and read the QR code back from every page and photo. With the right answer
+  in place of Claude's reading, all 62 files end up saved or in review as they should.
+- **The generator and the reader of QR codes share no code,** so a mistake in one can't hide in the
+  other.
 - **None can pass as real.** Each page is stamped three times, every CAE starts with 99999, and the
   QR code opens `sample.invalid`, an address that can't exist. That host is a known difference from
-  real invoices, whose code opens ARCA's site.
+  real invoices, whose code opens ARCA's site, and the cross-check rejects it unless it's told to
+  accept it.
 - **The names are invented. The CUITs are numbered next to ARCA's own example,** 30-00000000-7.
   Whether any of them is assigned to somebody wasn't checked.
 
@@ -196,7 +254,8 @@ Checked against ARCA's own documents on 22 and 23 December 2026.
 | An invoice may be dated up to 5 days after its authorization, within the month; 10 days for services | Confirmed | [RG 4291][rg4291] art. 9, [WSFEv1 manual][wsfe], `CbteFch` |
 | Consumers are identified from 10,000,000 pesos, since 1 July 2026 | Confirmed | [RG 1415][rg1415] Annex II A II.d.2, as replaced by RG 5866/2026 |
 | A CAE or CAEA has 14 digits | Confirmed | [QR specification][qr], `codAut` |
-| QR code fields (used in milestone 4) | Confirmed | [QR specification][qr]; mandatory under [RG 4892][rg4892] art. 1 |
+| QR code fields and address | Confirmed | [QR specification][qr]; mandatory under [RG 4892][rg4892] art. 1 |
+| Codes of the recipient's document: 80, 86, 87, 94 and 96, and 99 for nobody | Confirmed | [RG 1492 tables][rg1492]; [WSFEv1 manual][wsfe], validation 1419, for 99 |
 | CUIT check digit | **Tested, no official text** | See below |
 | What the CAE expiry date requires | **Unverified** | See below |
 
@@ -226,14 +285,14 @@ and `codAut`, plus `tipoDocRec` and `nroDocRec` when the recipient is identified
 
 ## What the checks can't catch
 
-Arithmetic only catches a misread number if another number on the page contradicts it. These have
-nothing to contradict them:
+Arithmetic only catches a misread number if another number on the page contradicts it. The CAE, the
+exchange rate, the date, the point of sale and the number have nothing on the page to contradict
+them, and the QR code covers all five. These are still uncovered:
 
-- The CAE and the exchange rate. The QR code carries both, so milestone 4 covers them.
-- The date, point of sale and number, as long as they stay possible. Also in the QR code.
 - On a B whose lines don't show their VAT rate, the contained VAT is only checked against the most
   the price could hold.
 - Quantity and unit price, when a line shows only one of them.
+- The names, the descriptions and the CAE's expiry date, as long as it isn't before the invoice's.
 
 A valid CUIT isn't necessarily a registered one, and a 14-digit CAE isn't necessarily a real one.
 Checking either needs ARCA's web services, which are out of scope.
