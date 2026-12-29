@@ -8,10 +8,28 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: postgres_dev_only
+          POSTGRES_DB: invoices
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 3s --health-timeout 5s --health-retries 20
+    env:
+      INVOICE_OWNER_URL: postgresql+psycopg://postgres:postgres_dev_only@localhost:5432/invoices
+      INVOICE_APP_PASSWORD: app_dev_only
+      INVOICE_TEST_OWNER_URL: postgresql+psycopg://postgres:postgres_dev_only@localhost:5432/invoices
+      INVOICE_TEST_DATABASE_URL: postgresql+psycopg://invoice_app:app_dev_only@localhost:5432/invoices
+      # Without this, database tests that find no database would be skipped, which looks like a pass.
+      INVOICE_REQUIRE_DATABASE: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen
+      - run: uv run python -m invoice_guardrails.setup_database
       - run: uv run ruff check src evals tests
       - run: uv run ruff format --check src evals tests
       - run: uv run pytest -v

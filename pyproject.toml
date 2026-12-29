@@ -7,14 +7,20 @@ license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = [
     "anthropic>=2.25.0",
+    "fastapi>=0.170.2",
     "pillow>=13.0.0",
+    "psycopg[binary]>=3.3.11",
     "pydantic>=2.7",
+    "pydantic-settings>=2.16.4",
     "pypdfium2>=5.16.0",
+    "sqlalchemy>=2.1.10",
+    "uvicorn>=0.58.0",
     "zxing-cpp>=3.2.2",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pytest>=8.0",
     "reportlab>=5.2.0",
     "ruff>=0.6",
