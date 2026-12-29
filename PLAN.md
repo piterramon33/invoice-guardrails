@@ -100,10 +100,10 @@ Each one ends with passing tests and its own pull request.
    from the current API docs and tested with a fake client. Each field keeps the text it was read
    from, and a new check compares the two. Claude fills in a separate form, because the API allows
    16 nullable fields and an invoice has over 30. The samples gain six bad photos.
-4. **QR cross-check.** It has to cover what arithmetic can't: the CAE, the exchange rate, the date
-   and the number. Look for QR codes only: left to find any barcode, the decoder also "sees" one
-   in the text of some pages. The samples' codes use the host `sample.invalid`, which the eval has
-   to allow explicitly and the default must reject.
+4. **QR cross-check.** *(Done.)* It covers what arithmetic can't: the CAE, the exchange rate, the date,
+   the point of sale and the number. An invoice needs review until it has been cross-checked, so
+   milestone 5 can't save one by forgetting this step. The samples' codes use the host
+   `sample.invalid`, which the default rejects and the eval has to allow explicitly.
 5. **API, review queue and storage**, with API keys.
 6. **Eval and README.** First runs on Opus and Haiku, with the results published as they come
    out, misses included.
