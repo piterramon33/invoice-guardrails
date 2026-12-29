@@ -8,10 +8,9 @@ import pytest
 from evals.synthetic.dataset import build
 from evals.synthetic.layouts import STYLES
 from evals.synthetic.printing import printed
-from invoice_guardrails.checks import check_invoice
 from invoice_guardrails.models import DocumentType, Invoice
 from invoice_guardrails.source import dates_in, numbers_in, supports
-from tests.cases import TODAY, load
+from tests.cases import check_read, load
 
 
 @pytest.mark.parametrize(
@@ -98,18 +97,14 @@ def as_read(case) -> Invoice:
 @pytest.mark.parametrize("case", build(), ids=lambda c: c.id)
 def test_a_perfect_reading_of_every_sample_agrees_with_its_text(case):
     """Mistakes on the page included: this check judges the reading, not the invoice."""
-    report = check_invoice(as_read(case), today=TODAY)
+    report = check_read(as_read(case))
     outcomes = {r.check: (r.outcome, r.message) for r in report.results}
     if case.verdict != "unsupported":
         assert outcomes["source_text"][0] == "passed", outcomes["source_text"]
 
 
 def test_an_invoice_that_was_not_read_from_a_page_is_not_judged():
-    (result,) = [
-        r
-        for r in check_invoice(load("a_two_rates"), today=TODAY).results
-        if r.check == "source_text"
-    ]
+    (result,) = [r for r in check_read(load("a_two_rates")).results if r.check == "source_text"]
     assert result.outcome == "skipped"
 
 
@@ -117,14 +112,14 @@ def test_a_currency_code_does_not_have_to_be_printed():
     case = next(c for c in build() if c.id == "clean-a_dollars-modern")
     euros = as_read(case).model_copy(update={"currency": "060"})
     euros.source_text["currency"] = "Euro"
-    assert check_invoice(euros, today=TODAY).failed == []
+    assert check_read(euros).failed == []
 
 
 def test_a_wrong_total_fixed_in_silence_is_caught():
     """The page says one thing and the value another that adds up. Only the text gives it away."""
     case = next(c for c in build() if c.id == "trap-total_swapped")
     honest = as_read(case)
-    assert check_invoice(honest, today=TODAY).failed == ["total"]
+    assert check_read(honest).failed == ["total"]
     parts = [honest.net_taxed, *(line.amount for line in honest.vat)]
     fixed = honest.model_copy(update={"total": sum(parts)})
-    assert check_invoice(fixed, today=TODAY).failed == ["source_text"]
+    assert check_read(fixed).failed == ["source_text"]

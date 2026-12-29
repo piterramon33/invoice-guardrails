@@ -25,7 +25,8 @@ def test_valid_invoice_passes(name):
     report = check(name)
     assert report.failed == []
     assert report.verdict is Verdict.PASSED
-    assert not report.needs_review
+    # Typed by hand, so there is no file with a QR code. It passes, and it can't be saved like that.
+    assert report.needs_review and not report.cross_checked
 
 
 @pytest.mark.parametrize("case", FAILING, ids=lambda c: c["name"])
@@ -43,8 +44,9 @@ def test_every_check_has_an_invoice_that_fails_it():
     covered = {name for case in FAILING for name in case["fails"]}
     checks = {f.__name__.lstrip("_") for f in CHECKS}
     # `duplicate` needs invoices already loaded, so it is tested below. `source_text` needs an
-    # invoice read from a page, so it is tested in test_source.py and test_extract.py.
-    assert checks - covered == {"duplicate", "source_text"}
+    # invoice read from a page, so it is tested in test_source.py and test_extract.py. `qr_code`
+    # needs its file, so it is tested in test_qr_check.py.
+    assert checks - covered == {"duplicate", "source_text", "qr_code"}
 
 
 # --- unsupported documents ----------------------------------------------------------------------
