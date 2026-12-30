@@ -406,6 +406,13 @@ def test_approving_saves_it_as_it_is_with_name_and_reason(office):
     assert office.call("GET", "/review").json() == []
 
 
+def test_any_character_may_be_in_a_reason(office):
+    document = waiting(office)
+    reason = "odd: \0 ñ 💥 '; --"
+    assert office.decide(document, "reject", reason=reason).status_code == 200
+    assert office.history(document)[-1]["detail"]["reason"] == reason
+
+
 def test_rejecting_keeps_everything_and_saves_nothing(office):
     document = waiting(office)
     after = office.decide(document, "reject", reason="It isn't ours").json()
@@ -567,6 +574,7 @@ def test_the_history_says_which_model_read_it_and_what_it_took(office):
 def test_what_does_not_exist_is_not_found(office):
     for method, path in (
         ("GET", "/invoices/x"),
+        ("GET", "/invoices/%00"),
         ("GET", "/invoices/x/file"),
         ("GET", "/invoices/x/history"),
         ("POST", "/review/x"),

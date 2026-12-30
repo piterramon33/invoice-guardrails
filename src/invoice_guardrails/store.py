@@ -70,6 +70,9 @@ NEXT = {
 # longest call to Claude can take (`desk.CALL_TIMEOUT`), or the same file could be paid for twice.
 ABANDONED_AFTER = timedelta(minutes=15)
 
+# Postgres can't hold this character in a text, so nothing there has it, and asking is an error.
+NUL = "\0"
+
 # "Leave it as it is", which isn't the same as None, "there is none".
 _KEEP: Any = object()
 
@@ -164,6 +167,8 @@ class Store:
     # --- reading ------------------------------------------------------------------------------
 
     def get(self, document_id: str) -> Document | None:
+        if NUL in document_id:
+            return None
         return self._one(documents.c.id == document_id)
 
     def file(self, document_id: str) -> bytes | None:
@@ -191,6 +196,8 @@ class Store:
         ]
 
     def is_saved(self, key: InvoiceKey) -> bool:
+        if NUL in _key_text(key):
+            return False
         with self.engine.connect() as conn:
             query = select(documents.c.id).where(documents.c.saved_key == _key_text(key))
             return conn.execute(query).first() is not None

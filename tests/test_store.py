@@ -95,6 +95,11 @@ def test_an_invoice_is_only_saved_once(store):
     assert not store.is_saved(KEY._replace(number=1235))
 
 
+def test_text_that_postgres_cannot_hold_is_just_not_there(store):
+    assert store.get("\0") is None
+    assert not store.is_saved(KEY._replace(issuer_cuit="\0"))
+
+
 def test_of_many_files_with_one_invoice_only_one_is_saved(store):
     results = at_once(lambda i: saved(store, b"file %d" % i))
     assert sum(isinstance(r, AlreadySaved) for r in results) == len(results) - 1
