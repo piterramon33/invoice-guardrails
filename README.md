@@ -179,8 +179,8 @@ curl -H "Authorization: Bearer $KEY" --data-binary @invoice.pdf localhost:8000/i
 | `POST /review/{id}` | Approves it as it is, corrects it or rejects it. |
 | `POST /check` | Runs the checks on JSON you type. Nothing is saved. |
 
-- **Every endpoint needs a key,** except `/health`, and the API doesn't start without one. The key's
-  name signs what it does.
+- **Every endpoint needs a key,** and the API doesn't start without one. The key's name signs what it
+  does. Only `/health` and the pages that describe the API are open.
 - **Each upload makes one paid call at most,** and a file that was already read gets its first answer.
   Calls to Claude aren't repeated on their own. If one fails, the file can be sent again.
 - **The database settles the races, not the code.** It refuses the same invoice twice, even from two

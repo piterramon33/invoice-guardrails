@@ -18,11 +18,13 @@ from sqlalchemy import update
 
 from evals.synthetic.dataset import build
 from evals.synthetic.generate import write
+from invoice_guardrails import desk as desk_module
+from invoice_guardrails import extract as extract_module
 from invoice_guardrails.api import MAX_JSON_BYTES, build_desk, create_app
 from invoice_guardrails.config import Settings
 from invoice_guardrails.desk import CALL_TIMEOUT, Desk
 from invoice_guardrails.extract import MAX_BYTES
-from invoice_guardrails.store import ABANDONED_AFTER, documents
+from invoice_guardrails.store import ABANDONED_AFTER, Store, documents
 from tests.cases import TODAY
 from tests.test_extract import FakeClient, answer_for
 
@@ -339,13 +341,29 @@ def test_when_claude_fails_the_file_can_be_sent_again(office):
     ]
 
 
-def test_a_bug_of_ours_does_not_leave_the_file_stuck(office, monkeypatch):
+@pytest.mark.parametrize("step", ["to_invoice", "read_qr", "check_invoice", "is_saved"])
+def test_a_bug_of_ours_after_the_answer_does_not_make_anybody_pay_again(office, monkeypatch, step):
+    """What was read waits for a person, and the same file sent again isn't read again."""
+
+    def bug(*_args, **_kwargs):
+        raise RuntimeError("a bug")
+
     file = office.file(CLEAN)
-    office.claude.teach(file, error=RuntimeError("a bug"))
+    target = {"to_invoice": extract_module, "is_saved": office.store}.get(step, desk_module)
+    monkeypatch.setattr(target, step, bug)
     with pytest.raises(RuntimeError):
         office.upload(file)
-    office.claude.teach(file, answer_for(CASES[CLEAN]))
-    assert office.upload(file).json()["status"] == "saved"
+    again = office.upload(file)
+    assert again.status_code == 200 and len(office.claude.asked) == 1
+    document = again.json()
+    assert document["status"] == "needs_review" and "internal error" in document["problem"]
+    if step != "to_invoice":
+        assert document["invoice"]["total"] == "341068.77"
+        assert office.history(document)[-1]["detail"]["reading"]["output_tokens"] == 900
+    monkeypatch.undo()
+    right = CASES[CLEAN].invoice.model_dump(mode="json")
+    after = office.decide(document, "correct", invoice=right).json()
+    assert after["status"] == "saved" and after["problem"] is None
 
 
 @pytest.mark.parametrize(
@@ -572,3 +590,29 @@ def test_the_file_name_never_arrives(office):
         "POST", "/invoices", files={"file": ("trap-total_swapped.pdf", office.file(CLEAN))}
     )
     assert answer.status_code == 415  # a form isn't one of the kinds of file it takes
+
+
+def test_it_starts_from_its_settings_as_uvicorn_would_start_it(tmp_path, monkeypatch):
+    """Nothing is given by the test but the environment, not even today's date."""
+    monkeypatch.chdir(tmp_path)
+    url = f"sqlite:///{tmp_path / 'started.db'}"
+    Store.from_url(url).create_tables()
+    monkeypatch.setenv("INVOICE_API_KEYS", f"ana:{ANA}")
+    monkeypatch.setenv("INVOICE_DATABASE_URL", url)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    sign = {"Authorization": f"Bearer {ANA}"}
+    with TestClient(create_app()) as http:
+        assert http.get("/health").status_code == 200
+        assert http.get("/review").status_code == 401
+        assert http.get("/review", headers=sign).json() == []
+        invoice = CASES[CLEAN].invoice.model_dump(mode="json")
+        answer = http.post("/check", headers=sign, json=invoice)
+        assert answer.status_code == 200 and answer.json()["failed"] in ([], ["dates"])
+
+
+def test_it_does_not_start_without_its_settings(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    for name in ("INVOICE_API_KEYS", "INVOICE_DATABASE_URL"):
+        monkeypatch.delenv(name, raising=False)
+    with pytest.raises(ValueError, match="api_keys"), TestClient(create_app()):
+        pass

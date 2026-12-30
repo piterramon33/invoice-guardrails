@@ -9,6 +9,7 @@ from sqlalchemy.exc import DBAPIError
 
 from invoice_guardrails import store as module
 from invoice_guardrails.checks import InvoiceKey
+from invoice_guardrails.setup_database import CHANGING, permissions
 from invoice_guardrails.store import NEXT, AlreadySaved, Conflict, Status, documents
 
 KEY = InvoiceKey("30000000007", 3, 1, 1234)
@@ -211,3 +212,16 @@ def test_the_apps_role_cannot_rewrite_the_past(store):
         with pytest.raises(DBAPIError, match="permission denied|must be owner"):
             with store.engine.begin() as conn:
                 conn.execute(text(statement))
+
+
+def test_the_apps_role_gets_nothing_that_rewrites_the_past():
+    """The statements themselves. Whether Postgres obeys them is the test above."""
+    said = [statement.as_string(None) for statement in permissions()]
+    grants = [text for text in said if text.startswith("GRANT")]
+    assert said[1].startswith("REVOKE ALL") and len(grants) == 3
+    assert not any(word in " ".join(grants) for word in ("DELETE", "TRUNCATE", "ALL"))
+    (changes,) = [text for text in grants if "UPDATE" in text]
+    assert "events" not in changes
+    kept = {"id", "sha256", "file", "uploaded_by", "received_at"}
+    assert set(CHANGING) == {column.name for column in documents.columns} - kept
+    assert all(f'"{name}"' in changes for name in CHANGING)

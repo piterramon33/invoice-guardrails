@@ -23,25 +23,35 @@ ROLE = "invoice_app"
 CHANGING = ("status", "version", "invoice", "report", "problem", "saved_key", "updated_at")
 
 
-def set_up(engine: Engine, password: str) -> None:
-    Store(engine).create_tables()
+def permissions() -> list[sql.Composed]:
+    """Everything the role may do, and what takes away anything it had before."""
     role = sql.Identifier(ROLE)
     columns = sql.SQL(", ").join(map(sql.Identifier, CHANGING))
-    with engine.begin() as conn:
-        cursor = conn.connection.cursor()
-        exists = cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (ROLE,)).fetchone()
-        verb = sql.SQL("ALTER" if exists else "CREATE")
-        cursor.execute(
-            sql.SQL("{} ROLE {} LOGIN PASSWORD {}").format(verb, role, sql.Literal(password))
-        )
+    return [
+        sql.SQL(statement).format(role=role, columns=columns)
         for statement in (
             "ALTER ROLE {role} SET statement_timeout = '10s'",
             "REVOKE ALL ON documents, events FROM {role}",
             "GRANT SELECT, INSERT ON documents, events TO {role}",
             "GRANT UPDATE ({columns}) ON documents TO {role}",
             "GRANT USAGE ON SEQUENCE events_id_seq TO {role}",
-        ):
-            cursor.execute(sql.SQL(statement).format(role=role, columns=columns))
+        )
+    ]
+
+
+def set_up(engine: Engine, password: str) -> None:
+    Store(engine).create_tables()
+    with engine.begin() as conn:
+        cursor = conn.connection.cursor()
+        exists = cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (ROLE,)).fetchone()
+        verb = sql.SQL("ALTER" if exists else "CREATE")
+        cursor.execute(
+            sql.SQL("{} ROLE {} LOGIN PASSWORD {}").format(
+                verb, sql.Identifier(ROLE), sql.Literal(password)
+            )
+        )
+        for statement in permissions():
+            cursor.execute(statement)
 
 
 def main() -> None:

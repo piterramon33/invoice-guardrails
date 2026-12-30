@@ -30,12 +30,12 @@ from invoice_guardrails.qr_file import read_qr
 from invoice_guardrails.store import AlreadySaved, Conflict, Document, Status, Store
 
 DUPLICATE = "this invoice was already saved from another file"
-# Seconds. The longest answer allowed takes about two minutes to write.
+# Seconds without hearing from the API. The longest answer allowed takes about two minutes.
 CALL_TIMEOUT = 300.0
 
 
 def claude(api_key: str | None = None) -> anthropic.Anthropic:
-    """A client whose calls end in a known time and are never repeated on their own.
+    """A client that doesn't wait for long, and never repeats a call on its own.
 
     By default the SDK repeats a call twice, and waits as long as the server asks for in between,
     which has no limit. Meanwhile somebody could take the file over and pay for it again. A call
@@ -95,24 +95,19 @@ class Desk:
             return self.store.get(document.id), False
 
     def _read(self, document: Document, file: bytes, actor: str) -> Document:
+        invoice, detail = None, {}
         try:
             extraction = extract(file, self.client, model=self.model, effort=self.effort)
-        except ExtractionError as error:
-            return self.store.change(document, Status.FAILED, actor, "failed", problem=str(error))
-        except Exception:
-            # A bug of ours. The file must not look as if it were still being read.
-            self.store.change(document, Status.FAILED, actor, "failed", problem="internal error")
-            raise
-        detail = {
-            "reading": {
+            invoice = extraction.invoice
+            detail["reading"] = {
                 "model": extraction.model,
                 "stop_reason": extraction.stop_reason,
                 "input_tokens": extraction.input_tokens,
                 "output_tokens": extraction.output_tokens,
                 "request_id": extraction.request_id,
             }
-        }
-        if extraction.invoice is None:
+            if invoice is not None:
+                return self._settle(document, actor, "read", invoice, self._qr(file), detail)
             return self.store.change(
                 document,
                 Status.NEEDS_REVIEW,
@@ -121,7 +116,23 @@ class Desk:
                 problem=extraction.problem,
                 detail=detail,
             )
-        return self._settle(document, actor, "read", extraction.invoice, self._qr(file), detail)
+        except ExtractionError as error:
+            return self.store.change(document, Status.FAILED, actor, "failed", problem=str(error))
+        except Conflict:
+            raise
+        except Exception:
+            # A bug of ours, and the answer may be paid for already. Whatever was read is kept for
+            # a person: if the file could be sent again, it would be paid again and fail again.
+            self.store.change(
+                document,
+                Status.NEEDS_REVIEW,
+                actor,
+                "read",
+                invoice=invoice and invoice.model_dump(mode="json"),
+                problem="an internal error stopped it halfway",
+                detail=detail,
+            )
+            raise
 
     # --- a person decides ---------------------------------------------------------------------
 
