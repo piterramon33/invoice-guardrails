@@ -96,6 +96,10 @@ class ExtractionError(Exception):
     """There is no answer to look at. The file wasn't read, and nothing about it is known."""
 
 
+class UnusableFile(ExtractionError):
+    """The file itself is the problem, so it isn't sent and sending it again won't help."""
+
+
 @dataclass(frozen=True)
 class Extraction:
     """What came out of one file, and what it took."""
@@ -114,20 +118,27 @@ class Extraction:
         return self.invoice is None
 
 
-def _block(file: bytes) -> dict[str, Any]:
-    """The file as the API wants it. Its type comes from its bytes: a name can say anything."""
+def check_file(file: bytes) -> str:
+    """Its media type, or `UnusableFile`. It comes from its bytes: a name can say anything."""
     if file.startswith(b"%PDF-"):
-        kind, media_type = "document", "application/pdf"
+        media_type = "application/pdf"
     elif file.startswith(b"\xff\xd8\xff"):
-        kind, media_type = "image", "image/jpeg"
+        media_type = "image/jpeg"
     elif file.startswith(b"\x89PNG\r\n\x1a\n"):
-        kind, media_type = "image", "image/png"
+        media_type = "image/png"
     elif file.startswith(b"RIFF") and file[8:12] == b"WEBP":
-        kind, media_type = "image", "image/webp"
+        media_type = "image/webp"
     else:
-        raise ExtractionError("the file isn't a PDF, a JPEG, a PNG or a WebP")
+        raise UnusableFile("the file isn't a PDF, a JPEG, a PNG or a WebP")
     if len(file) > MAX_BYTES:
-        raise ExtractionError(f"the file is over {MAX_BYTES / 1_000_000} MB")
+        raise UnusableFile(f"the file is over {MAX_BYTES / 1_000_000} MB")
+    return media_type
+
+
+def _block(file: bytes) -> dict[str, Any]:
+    """The file as the API wants it."""
+    media_type = check_file(file)
+    kind = "document" if media_type == "application/pdf" else "image"
     data = base64.standard_b64encode(file).decode("ascii")
     return {"type": kind, "source": {"type": "base64", "media_type": media_type, "data": data}}
 

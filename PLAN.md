@@ -104,7 +104,8 @@ Each one ends with passing tests and its own pull request.
    the point of sale and the number. An invoice needs review until it has been cross-checked, so
    milestone 5 can't save one by forgetting this step. The samples' codes use the host
    `sample.invalid`, which the default rejects and the eval has to allow explicitly.
-5. **API, review queue and storage**, with API keys.
+5. **API, review queue and storage**, with API keys. *(Done.)* The API doesn't start without keys. The
+   file itself is stored too, because a reviewer has to see it.
 6. **Eval and README.** First runs on Opus and Haiku, with the results published as they come
    out, misses included.
 7. **Demo GIF and release 1.0.**
