@@ -5,10 +5,10 @@ goes to a person instead of the database. It pairs with
 [text-to-sql-guardrails](https://github.com/piterramon33/text-to-sql-guardrails): that one makes
 AI safe for *reading* data, this one for *loading* it.
 
-**Status: milestone 4 of 7.** Done: the invoice schema, the checks, a generator of synthetic
-invoices, the call that reads a PDF or a photo, and the cross-check with the invoice's QR code. **The
-call's tests use a fake client. The real API has read three samples, so the accuracy hasn't been
-measured yet.** The API and the review queue come next: see [PLAN.md](PLAN.md).
+**Status: milestone 5 of 7.** Done: the invoice schema, the checks, a generator of synthetic
+invoices, the call that reads a PDF or a photo, the cross-check with the invoice's QR code, and the
+API with its review queue and database. **The tests use a fake Claude. The real one has read three
+samples, so the accuracy hasn't been measured yet.** That comes next: see [PLAN.md](PLAN.md).
 
 ## What it does today
 
@@ -38,6 +38,9 @@ report.results       # every check, with a message and the fields involved
 | [`extract.py`](src/invoice_guardrails/extract.py) | The call to Claude. |
 | [`qr.py`](src/invoice_guardrails/qr.py) | What ARCA's QR code says, and why any other text isn't one. |
 | [`qr_file.py`](src/invoice_guardrails/qr_file.py) | Finds the QR code in a PDF or a photo, without Claude. |
+| [`desk.py`](src/invoice_guardrails/desk.py) | What happens to a file: read, checked, then saved or left for a person to decide. |
+| [`store.py`](src/invoice_guardrails/store.py) | The database: files, invoices and the audit trail. |
+| [`api.py`](src/invoice_guardrails/api.py), [`auth.py`](src/invoice_guardrails/auth.py) | The HTTP API and its keys. |
 
 Invoices A, B and C (codes 1, 6 and 11) are supported. Everything else, such as credit and debit
 notes, export invoices (E), M, MiPyME credit invoices (FCE) and pre-printed invoices with a CAI,
@@ -149,6 +152,65 @@ the currency, the exchange rate, the recipient's document, and the authorization
   took about 6 seconds in one test, because without a code every page is drawn twice.
 - **It has only read made-up codes,** apart from the text of ARCA's own example. Real ones may be
   written in ways the specification doesn't allow, and those would go to review.
+
+## The API and the review queue
+
+An invoice is saved without a person only if every check passes and its QR code agrees. Anything else
+waits in a queue.
+
+```bash
+# Once, as the database's owner. It makes the tables, and a role for the API with few permissions.
+INVOICE_OWNER_URL=postgresql+psycopg://... INVOICE_APP_PASSWORD=... \
+    uv run python -m invoice_guardrails.setup_database
+
+cp .env.example .env   # then fill it in
+uv run uvicorn invoice_guardrails.api:app
+
+curl -H "Authorization: Bearer $KEY" --data-binary @invoice.pdf localhost:8000/invoices
+```
+
+| Endpoint | What it does |
+|---|---|
+| `POST /invoices` | Reads the file with Claude, checks it, and saves it or leaves it waiting. A paid call. |
+| `GET /invoices/{id}` | The invoice, its status and every check. |
+| `GET /invoices/{id}/file` | The file as it was sent, to compare with what was read. |
+| `GET /invoices/{id}/history` | Everything that happened to it, and who did it. |
+| `GET /review` | What is waiting for a person, the oldest first. |
+| `POST /review/{id}` | Approves it as it is, corrects it or rejects it. |
+| `POST /check` | Runs the checks on JSON you type. Nothing is saved. |
+
+- **Every endpoint needs a key,** except `/health`, and the API doesn't start without one. The key's
+  name signs what it does.
+- **Each upload makes one paid call at most,** and a file that was already read gets its first answer.
+  Calls to Claude aren't repeated on their own. If one fails, the file can be sent again.
+- **The database settles the races, not the code.** It refuses the same invoice twice, even from two
+  files that arrive together, and a decision on a version that has changed since.
+- **A correction is checked like any invoice,** and compared with the QR code in the stored file. It's
+  saved only if nothing fails.
+- **Approving something that failed needs a written reason.** Nobody can approve a duplicate, an
+  invoice without a sound issuer, number, date and total, or a document that no rule here checks, such
+  as a credit note.
+- **The key and the size are checked before a request is read,** so nobody without a key can make the
+  server hold a big one.
+- **Nothing is deleted, and the past can't be rewritten.** Every step is an event with what was read,
+  the model, the checks, the decision and its reason. The API's own role can add events, and can't
+  change them or replace a file.
+- **What a person or a check says never goes back to Claude.**
+
+### What to know before using it
+
+- **The files are stored whole,** because nobody can review what they can't see. They hold tax ids and
+  amounts, so the database needs the same care, and there is no way yet to delete one.
+- **Nothing is encrypted by the API.** The files and the invoices are in the database as they are.
+- **The name in the history is a key's name,** not proof of who was using it.
+- **Whoever sends an invoice can also approve it.** All keys can do the same. The history shows it, and
+  nothing prevents it.
+- **A decision is final.** An invoice saved or rejected by mistake can't be reopened, and sending its
+  file again gives the same answer.
+- **Nothing limits spending.** A key can send as many different files as it likes.
+- **A paid answer can be lost** if the database fails right after it arrives. The file can be sent
+  again 15 minutes later, and that is a new paid call.
+- **It speaks plain HTTP.** Put something in front of it that adds HTTPS.
 
 ## The checks
 
@@ -304,6 +366,9 @@ uv sync
 uv run ruff check src evals tests && uv run ruff format --check src evals tests
 uv run pytest
 ```
+
+The database tests run on SQLite, and also on Postgres if `INVOICE_TEST_DATABASE_URL` and
+`INVOICE_TEST_OWNER_URL` say where one is. **They empty its tables.** GitHub runs both.
 
 The test invoices are hand-written and fictional. Their CUITs are the examples in ARCA's own QR
 specification. [`failing.json`](tests/invoices/failing.json) lists the broken ones: each is a valid

@@ -18,6 +18,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import (
     JSON,
@@ -51,8 +52,26 @@ class Status(StrEnum):
     REJECTED = "rejected"
 
 
-# A reading takes about a minute. After this long, whoever was doing it must have died.
+# What may follow each status. A decision is final: nothing leaves saved or rejected.
+NEXT = {
+    Status.PROCESSING: {
+        Status.PROCESSING,  # taken over
+        Status.FAILED,
+        Status.NEEDS_REVIEW,
+        Status.SAVED,
+    },
+    Status.FAILED: {Status.PROCESSING},
+    Status.NEEDS_REVIEW: {Status.NEEDS_REVIEW, Status.SAVED, Status.REJECTED},
+    Status.SAVED: set(),
+    Status.REJECTED: set(),
+}
+
+# After this long, whoever was reading a file must have died. It has to be well over what the
+# longest call to Claude can take (`desk.CALL_TIMEOUT`), or the same file could be paid for twice.
 ABANDONED_AFTER = timedelta(minutes=15)
+
+# "Leave it as it is", which isn't the same as None, "there is none".
+_KEEP: Any = object()
 
 metadata = MetaData()
 documents = Table(
@@ -218,7 +237,7 @@ class Store:
         if existing.status is not Status.FAILED and not abandoned:
             return existing, False
         try:
-            return self.change(existing, Status.PROCESSING, actor, "retried"), True
+            return self.change(existing, Status.PROCESSING, actor, "retried", problem=None), True
         except Conflict:
             return self.get(existing.id), False
 
@@ -229,13 +248,21 @@ class Store:
         actor: str,
         action: str,
         *,
-        invoice: Mapping | None = None,
-        report: Mapping | None = None,
-        problem: str | None = None,
+        invoice: Mapping | None = _KEEP,
+        report: Mapping | None = _KEEP,
+        problem: str | None = _KEEP,
         key: InvoiceKey | None = None,
         detail: Mapping | None = None,
     ) -> Document:
-        """The document's next version and the event that explains it, or neither."""
+        """The document's next version and the event that explains it, or neither.
+
+        What isn't given stays as it was.
+        """
+        if status not in NEXT[document.status]:
+            raise ValueError(f"a document can't go from {document.status} to {status}")
+        invoice = document.invoice if invoice is _KEEP else invoice
+        report = document.report if report is _KEEP else report
+        problem = document.problem if problem is _KEEP else problem
         now = datetime.now(UTC)
         values = {
             "status": status,

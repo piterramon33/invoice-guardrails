@@ -18,8 +18,8 @@ from sqlalchemy import Engine, create_engine
 from invoice_guardrails.store import Store
 
 ROLE = "invoice_app"
-# The columns that change while a document is processed and reviewed. The file, its hash, who sent it
-# and when are written once.
+# The columns that change while a document is processed and reviewed. The file, its hash, who sent
+# it and when are written once.
 CHANGING = ("status", "version", "invoice", "report", "problem", "saved_key", "updated_at")
 
 

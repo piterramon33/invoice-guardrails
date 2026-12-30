@@ -9,7 +9,7 @@ from sqlalchemy.exc import DBAPIError
 
 from invoice_guardrails import store as module
 from invoice_guardrails.checks import InvoiceKey
-from invoice_guardrails.store import AlreadySaved, Conflict, Status, documents
+from invoice_guardrails.store import NEXT, AlreadySaved, Conflict, Status, documents
 
 KEY = InvoiceKey("30000000007", 3, 1, 1234)
 
@@ -115,6 +115,56 @@ def test_every_change_leaves_an_event_with_what_it_wrote(store):
     assert change["actor"] == "ana" and change["at"].tzinfo is not None
     assert change["detail"]["status"] == "saved"
     assert change["detail"]["invoice"] == {"total": "1.10"}
+
+
+def test_what_a_change_does_not_mention_stays_as_it_was(store):
+    document, _ = store.take(b"file", "ana")
+    given = {"invoice": {"total": "1.10"}, "report": {"verdict": "failed"}, "problem": "odd"}
+    before = store.change(document, Status.NEEDS_REVIEW, "ana", "read", **given)
+    after = store.change(before, Status.REJECTED, "juan", "rejected", detail={"reason": "no"})
+    assert (after.invoice, after.report, after.problem) == tuple(given.values())
+    assert store.history(document.id)[-1]["detail"] == given | {
+        "status": "rejected",
+        "reason": "no",
+    }
+
+
+def test_none_erases_and_is_not_the_same_as_nothing(store):
+    document, _ = store.take(b"file", "ana")
+    before = store.change(document, Status.NEEDS_REVIEW, "ana", "read", problem="odd")
+    assert store.change(before, Status.NEEDS_REVIEW, "ana", "x", problem=None).problem is None
+
+
+PATHS = {
+    Status.PROCESSING: [],
+    Status.FAILED: [Status.FAILED],
+    Status.NEEDS_REVIEW: [Status.NEEDS_REVIEW],
+    Status.SAVED: [Status.SAVED],
+    Status.REJECTED: [Status.NEEDS_REVIEW, Status.REJECTED],
+}
+
+
+@pytest.mark.parametrize("before", Status)
+@pytest.mark.parametrize("after", Status)
+def test_only_changes_that_make_sense_are_allowed(store, before, after):
+    document, _ = store.take(b"file", "ana")
+
+    def go(document, status):
+        key = KEY if status is Status.SAVED else None
+        return store.change(document, status, "ana", "test", key=key)
+
+    for status in PATHS[before]:
+        document = go(document, status)
+    if after in NEXT[before]:
+        assert go(document, after).status is after
+    else:
+        with pytest.raises(ValueError, match="can't go"):
+            go(document, after)
+        assert store.get(document.id) == document
+
+
+def test_a_decision_is_final():
+    assert NEXT[Status.SAVED] == NEXT[Status.REJECTED] == set()
 
 
 def test_the_review_queue_has_the_oldest_first_and_nothing_else(store):
