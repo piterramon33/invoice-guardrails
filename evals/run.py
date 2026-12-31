@@ -59,10 +59,12 @@ class Journal:
             self._start = "\n"
 
     def add(self, entry: dict[str, Any]) -> None:
-        line = self._start + json.dumps(entry, ensure_ascii=False) + "\n"
-        self._start = ""
+        line = json.dumps(entry, ensure_ascii=False) + "\n"
         with self._lock, self.path.open("a", encoding="utf-8", newline="\n") as file:
-            file.write(line)
+            # Inside the lock, or another thread could write on the half line before this one ends
+            # it. Its record would be lost, and its call could be paid for again.
+            file.write(self._start + line)
+            self._start = ""
             file.flush()
             os.fsync(file.fileno())  # to the disk itself: the computer may crash, not only this
 
@@ -70,11 +72,13 @@ class Journal:
         if not self.path.exists():
             return []
         entries = []
-        for line in self.path.read_text("utf-8").splitlines():
+        # By bytes and only at \n. A crash can cut a letter in half, and splitlines() also splits at
+        # characters that may be inside an answer.
+        for line in self.path.read_bytes().split(b"\n"):
             try:
                 entries.append(json.loads(line))
-            except json.JSONDecodeError:
-                continue  # cut off by a crash. Its "sent" line is still there
+            except ValueError:
+                continue  # empty, or cut off by a crash. Its "sent" line is still there
         return entries
 
     def state(self) -> dict[str, dict[str, Any]]:

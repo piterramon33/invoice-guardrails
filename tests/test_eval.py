@@ -16,6 +16,7 @@ from evals.synthetic.generate import manifest, write
 from invoice_guardrails.extract import DEFAULT_MODEL, MAX_TOKENS
 from tests.test_api import FakeClaude
 from tests.test_extract import answer_for
+from tests.test_store import at_once
 
 HAIKU, OPUS = "claude-haiku-5-5", "claude-opus-5-5"
 CLEAN, WRONG_TOTAL, WRONG_CAE = "clean-a_mixed-modern", "trap-total_swapped", "trap-qr_cae"
@@ -104,6 +105,31 @@ def test_a_line_cut_off_by_a_crash_does_not_spoil_the_next(files, journal):
     again = Journal(journal.path)
     again.add({"id": WRONG_TOTAL, "state": "sent"})
     assert {k: v["state"] for k, v in again.state().items()} == {CLEAN: "sent", WRONG_TOTAL: "sent"}
+
+
+def test_nobody_writes_on_the_half_line_when_several_continue_at_once(journal):
+    """The case that would pay twice: a run that goes on after a crash, with several calls."""
+    for _ in range(20):
+        journal.path.write_bytes(b'{"id": "half a li')
+        again, ids = Journal(journal.path), [f"case-{i}" for i in range(8)]
+        at_once(lambda i, again=again: again.add({"id": f"case-{i}", "state": "sent"}))
+        assert set(again.state()) == set(ids)
+
+
+def test_a_letter_cut_in_half_does_not_spoil_the_rest(journal):
+    journal.add({"id": CLEAN, "state": "sent"})
+    with journal.path.open("ab") as file:
+        file.write(b'{"id": "x", "reply": "Percepci' + "ó".encode()[:1])
+    again = Journal(journal.path)
+    again.add({"id": WRONG_TOTAL, "state": "sent"})
+    assert set(again.state()) == {CLEAN, WRONG_TOTAL}
+
+
+@pytest.mark.parametrize("odd", ["\u2028", "\u2029", "\x85", "\x0b", "\x1c", "\r", "\n"])
+def test_an_answer_with_odd_line_breaks_is_still_one_answer(journal, odd):
+    entry = {"id": CLEAN, "state": "answered", "reply": f"a{odd}b"}
+    journal.add(entry)
+    assert journal.entries() == [entry]
 
 
 def test_it_gives_up_after_failures_in_a_row(files, claude, journal):
