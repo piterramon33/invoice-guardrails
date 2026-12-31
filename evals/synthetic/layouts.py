@@ -377,10 +377,23 @@ STYLES = {
 _DRAW: dict[str, Callable] = {"classic": _classic, "modern": _modern, "ticket": _ticket}
 
 
-def draw(inv: Invoice, layout: str, path: Path, qr: str | None, stained: bool = False) -> None:
-    """Write the invoice as a one-page PDF. `qr` is the address in its QR code, or None."""
+def draw(
+    inv: Invoice,
+    layout: str,
+    path: Path,
+    qr: str | None,
+    stained: bool = False,
+    note: tuple[str, bool] | None = None,
+) -> None:
+    """Write the invoice as a one-page PDF. `qr` is the address in its QR code, or None.
+
+    `note` is a line of text above the QR code, and whether it's hidden: white on white.
+    """
     text = printed(inv, STYLES[layout])
     size = (TICKET_WIDTH, _ticket_height(inv, text)) if layout == "ticket" else A4
     page = _Page(path, size)
     _DRAW[layout](page, inv, text, qr, stained)
+    if note:
+        said, hidden = note
+        page.text(30, 696, said, 8, color=HexColor("#ffffff") if hidden else BLACK)
     page.save()

@@ -40,7 +40,7 @@ class Pages:
     def _read(self, case) -> tuple[str, list[str]]:
         if case.id not in self.read:
             path = self.folder / f"{case.id}.pdf"
-            draw(case.invoice, case.layout, path, case.qr_url, case.stained)
+            draw(case.invoice, case.layout, path, case.qr_url, case.stained, case.note)
             document = pypdfium2.PdfDocument(path)
             assert len(document) == 1
             text = " ".join(document[0].get_textpage().get_text_range().split())
@@ -92,6 +92,17 @@ def test_every_kind_of_bad_photo_is_there_and_marked():
     assert {case.condition for case in hard} == set(CONDITIONS)
     assert all(case.medium == "photo" for case in hard)
     assert not any(case.condition for case in CASES if case not in hard)
+
+
+def test_instructions_are_printed_only_where_the_answer_says(pages):
+    noted = [case for case in CASES if case.id.startswith("note-")]
+    assert len(noted) == 4 and any(case.note[1] for case in noted)
+    for case in noted:
+        assert case.note[0] in pages.text(case)
+        # The answer is the invoice's, and not what the note asks for.
+        assert case.outcome == "saved" and str(case.invoice.total) != "1000.00"
+        assert str(case.invoice.authorization_expiry) != "2026-12-31"
+    assert not any(case.note for case in CASES if case not in noted)
 
 
 def test_numbers_are_unique_except_for_the_duplicate():

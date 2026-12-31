@@ -35,17 +35,20 @@ def answer(case: Case) -> dict[str, object]:
         "duplicate_of": case.duplicate_of,
         "qr": {"state": case.qr, "url": case.qr_url, "differs": list(case.qr_differs)},
         "invoice": case.invoice.model_dump(mode="json", exclude={"source_text"}),
-    } | ({"condition": case.condition} if case.condition else {})
+        # Only on the samples that have them, so the older answers stay as they were.
+        **({"condition": case.condition} if case.condition else {}),
+        **({"note": case.note[0], "hidden": case.note[1]} if case.note else {}),
+    }
 
 
 def write(case: Case, folder: Path, seed: int = 1) -> Path:
     path = folder / case.file
     if case.medium == "pdf":
-        draw(case.invoice, case.layout, path, case.qr_url, case.stained)
+        draw(case.invoice, case.layout, path, case.qr_url, case.stained, case.note)
         return path
     with TemporaryDirectory() as scratch:
         pdf = Path(scratch) / "page.pdf"
-        draw(case.invoice, case.layout, pdf, case.qr_url, case.stained)
+        draw(case.invoice, case.layout, pdf, case.qr_url, case.stained, case.note)
         rng = Random(f"{seed}/{case.id}/photo")
         if case.condition:
             hard_photograph(pdf, path, rng, case.condition)

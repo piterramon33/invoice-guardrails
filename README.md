@@ -293,6 +293,31 @@ always gives the same invoices.
 The generator and the checks come from the same reading of the rules, so clean invoices pass almost
 by construction. They can't show that the checks are too strict. Only real invoices can.
 
+## Measuring how well Claude reads
+
+The eval sends the samples to the real Claude and compares each answer with the right one.
+
+```bash
+uv run python -m evals.run --model claude-haiku-5-5 --max-usd 1          # says what it would do
+uv run python -m evals.run --model claude-haiku-5-5 --max-usd 1 --pay    # sends it
+uv run python -m evals.run --score evals/results/<name>                  # scores it again, free
+```
+
+- **Nothing is sent without `--pay`,** and it needs a limit. Before each call, what was spent plus the
+  most that call could cost has to fit in it.
+- **Nothing is paid for twice.** Each call is written down before it's sent, and each reply as soon as
+  it arrives. The same command continues a run that was interrupted. A call that got no answer counts
+  as paid, and is only repeated with `--retry`.
+- **The score comes from the same code as the API.** Each stored reply goes through the real
+  extraction, checks and QR reader, so it can be scored again for free when they change.
+- **The first number to look at is how many invoices were saved with a wrong figure.** A misread that
+  goes to review costs somebody a minute. One that is saved, nobody looks at again.
+- **Reading a wrong total as the right one is a misread.** So is a line too many, a missing one, or a
+  zero that isn't printed. A field that is in neither answer isn't counted.
+- **The report lists every field that is wrong,** and says which samples got no answer.
+
+**No full run has been made yet.** Each will be in `evals/results/`, with every reply.
+
 ## Where each rule comes from
 
 Checked against ARCA's own documents on 22 and 23 December 2026.
