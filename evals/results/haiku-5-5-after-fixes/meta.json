@@ -1,0 +1,11 @@
+{
+ "name": "haiku-5-5-after-fixes",
+ "only": "",
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "samples": 66,
+ "files": "e560280bbd8f",
+ "prompt": "f3058188bf91",
+ "commit": "cdc876a",
+ "started_at": "2027-01-01 21:34 UTC"
+}
