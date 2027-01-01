@@ -464,6 +464,11 @@ def test_the_prompt_treats_the_document_as_data():
     assert [b["type"] for b in asked["messages"][0]["content"]] == ["document", "text"]
 
 
+def test_the_prompt_says_what_each_half_of_a_number_is():
+    """It didn't, and in the first paid run 18 samples came back with the whole text in both."""
+    assert "each `value` is only its own part" in request(PDF)["system"]
+
+
 def test_model_and_effort_can_be_chosen():
     client = FakeClient(answer_for(CASES["clean-a_simple-classic"]))
     extract(PDF, client)
