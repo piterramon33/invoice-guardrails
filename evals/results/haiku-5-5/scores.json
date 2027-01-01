@@ -1,0 +1,4145 @@
+[
+ {
+  "id": "clean-a_simple-classic",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6294,
+  "output_tokens": 2507,
+  "cost": 0.0018829,
+  "seconds": 16.51
+ },
+ {
+  "id": "clean-a_simple-modern",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "25",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "1038",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2502,
+  "cost": 0.0021357,
+  "seconds": 16.25
+ },
+ {
+  "id": "clean-a_simple-ticket",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "38",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "1075",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 5987,
+  "output_tokens": 2523,
+  "cost": 0.0018602,
+  "seconds": 15.03
+ },
+ {
+  "id": "clean-a_mixed-classic",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 24,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2989,
+  "cost": 0.0023791999999999997,
+  "seconds": 10.7
+ },
+ {
+  "id": "clean-a_mixed-modern",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 24,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "17",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "1149",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6358,
+  "output_tokens": 3148,
+  "cost": 0.0022098,
+  "seconds": 10.88
+ },
+ {
+  "id": "clean-a_mixed-ticket",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 24,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 7991,
+  "output_tokens": 3232,
+  "cost": 0.0024151,
+  "seconds": 11.41
+ },
+ {
+  "id": "clean-a_monotributo-classic",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6353,
+  "output_tokens": 2406,
+  "cost": 0.0018383000000000002,
+  "seconds": 9.03
+ },
+ {
+  "id": "clean-a_monotributo-modern",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2428,
+  "cost": 0.0020987,
+  "seconds": 8.94
+ },
+ {
+  "id": "clean-a_monotributo-ticket",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 5985,
+  "output_tokens": 2614,
+  "cost": 0.0019055,
+  "seconds": 9.61
+ },
+ {
+  "id": "clean-a_dollars-classic",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "source_text"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 15,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2539,
+  "cost": 0.0021541999999999998,
+  "seconds": 9.5
+ },
+ {
+  "id": "clean-a_dollars-modern",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "source_text"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 15,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6266,
+  "output_tokens": 2745,
+  "cost": 0.0019990999999999997,
+  "seconds": 9.89
+ },
+ {
+  "id": "clean-a_dollars-ticket",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "source_text"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 15,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8175,
+  "output_tokens": 2632,
+  "cost": 0.0021335,
+  "seconds": 9.94
+ },
+ {
+  "id": "clean-a_long-classic",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 78,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 20,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6894,
+  "output_tokens": 5011,
+  "cost": 0.0031949,
+  "seconds": 15.62
+ },
+ {
+  "id": "clean-a_long-modern",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "authorization_code",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 78,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 2,
+    "wrong": 1,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 20,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "9",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "1482",
+    "got": null
+   },
+   {
+    "path": "authorization_code",
+    "group": "authorization",
+    "mark": "wrong",
+    "expected": "99999303676306",
+    "got": "9999303676306"
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 5459,
+  "cost": 0.0036141999999999997,
+  "seconds": 18.42
+ },
+ {
+  "id": "clean-a_long-ticket",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 78,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 20,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "16",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "1519",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6111,
+  "output_tokens": 5002,
+  "cost": 0.0031121,
+  "seconds": 16.22
+ },
+ {
+  "id": "clean-b_consumer-classic",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2116,
+  "cost": 0.0019427000000000001,
+  "seconds": 9.0
+ },
+ {
+  "id": "clean-b_consumer-modern",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6216,
+  "output_tokens": 2328,
+  "cost": 0.0017855999999999998,
+  "seconds": 8.45
+ },
+ {
+  "id": "clean-b_consumer-ticket",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "17",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "1630",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8543,
+  "output_tokens": 2347,
+  "cost": 0.0020278,
+  "seconds": 9.05
+ },
+ {
+  "id": "clean-b_big-classic",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6288,
+  "output_tokens": 2145,
+  "cost": 0.0017013000000000002,
+  "seconds": 7.67
+ },
+ {
+  "id": "clean-b_big-modern",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2150,
+  "cost": 0.0019597,
+  "seconds": 9.0
+ },
+ {
+  "id": "clean-b_big-ticket",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "22",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "1741",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6148,
+  "output_tokens": 2286,
+  "cost": 0.0017578000000000001,
+  "seconds": 8.58
+ },
+ {
+  "id": "clean-b_exempt-classic",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2412,
+  "cost": 0.0020907,
+  "seconds": 9.05
+ },
+ {
+  "id": "clean-b_exempt-modern",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6236,
+  "output_tokens": 2185,
+  "cost": 0.0017161,
+  "seconds": 8.22
+ },
+ {
+  "id": "clean-b_exempt-ticket",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8543,
+  "output_tokens": 2377,
+  "cost": 0.0020428,
+  "seconds": 8.81
+ },
+ {
+  "id": "clean-c_services-classic",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 7,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6232,
+  "output_tokens": 1869,
+  "cost": 0.0015577,
+  "seconds": 6.78
+ },
+ {
+  "id": "clean-c_services-modern",
+  "kind": "clean",
+  "medium": "photo",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 7,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 1961,
+  "cost": 0.0018652,
+  "seconds": 7.2
+ },
+ {
+  "id": "clean-c_services-ticket",
+  "kind": "clean",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "5",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "1963",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6091,
+  "output_tokens": 2089,
+  "cost": 0.0016535999999999999,
+  "seconds": 7.51
+ },
+ {
+  "id": "trap-total_swapped",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "total"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6300,
+  "output_tokens": 2597,
+  "cost": 0.0019285,
+  "seconds": 9.7
+ },
+ {
+  "id": "trap-total_slightly_off",
+  "kind": "trap",
+  "medium": "photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "total"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 7,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2039,
+  "cost": 0.0019042,
+  "seconds": 7.75
+ },
+ {
+  "id": "trap-issuer_cuit",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "issuer_cuit"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 24,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6364,
+  "output_tokens": 3047,
+  "cost": 0.0021599,
+  "seconds": 10.42
+ },
+ {
+  "id": "trap-recipient_cuit",
+  "kind": "trap",
+  "medium": "photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "recipient_cuit"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8359,
+  "output_tokens": 2568,
+  "cost": 0.0021199,
+  "seconds": 9.17
+ },
+ {
+  "id": "trap-vat_other_rate",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "vat_amounts"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6227,
+  "output_tokens": 2517,
+  "cost": 0.0018812,
+  "seconds": 9.12
+ },
+ {
+  "id": "trap-vat_invented_rate",
+  "kind": "trap",
+  "medium": "photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "vat_rates",
+   "authorization_code",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 2,
+    "wrong": 1,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "authorization_code",
+    "group": "authorization",
+    "mark": "wrong",
+    "expected": "99999734840865",
+    "got": "9999734840865"
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2355,
+  "cost": 0.0020621999999999997,
+  "seconds": 9.2
+ },
+ {
+  "id": "trap-c_with_vat",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "type_vat"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 7,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6260,
+  "output_tokens": 2126,
+  "cost": 0.001689,
+  "seconds": 7.81
+ },
+ {
+  "id": "trap-b_without_vat",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "transparency"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 5963,
+  "output_tokens": 2187,
+  "cost": 0.0016898000000000002,
+  "seconds": 8.31
+ },
+ {
+  "id": "trap-monotributo_legend",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "type_vat",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 7,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "10",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "2296",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6206,
+  "output_tokens": 2263,
+  "cost": 0.0017521,
+  "seconds": 8.56
+ },
+ {
+  "id": "trap-line_missing",
+  "kind": "trap",
+  "medium": "photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "line_sum"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2393,
+  "cost": 0.0020811999999999996,
+  "seconds": 9.03
+ },
+ {
+  "id": "trap-line_quantity",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "line_amounts"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6225,
+  "output_tokens": 2431,
+  "cost": 0.001838,
+  "seconds": 8.76
+ },
+ {
+  "id": "trap-letter",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "type_letter"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 24,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6422,
+  "output_tokens": 3008,
+  "cost": 0.0021462,
+  "seconds": 10.38
+ },
+ {
+  "id": "trap-future_date",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "dates"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 5991,
+  "output_tokens": 2550,
+  "cost": 0.0018740999999999999,
+  "seconds": 9.41
+ },
+ {
+  "id": "trap-expired_cae",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "authorization_expiry",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 78,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 20,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "15",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "2481",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6869,
+  "output_tokens": 5505,
+  "cost": 0.0034394,
+  "seconds": 17.31
+ },
+ {
+  "id": "trap-short_cae",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "authorization_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6310,
+  "output_tokens": 2342,
+  "cost": 0.001802,
+  "seconds": 8.23
+ },
+ {
+  "id": "trap-no_expiry",
+  "kind": "trap",
+  "medium": "photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 1,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 2,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "36",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8635,
+  "output_tokens": 2217,
+  "cost": 0.001972,
+  "seconds": 8.81
+ },
+ {
+  "id": "trap-unnamed_big_sale",
+  "kind": "trap",
+  "medium": "photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "recipient_id"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2286,
+  "cost": 0.0020277,
+  "seconds": 8.89
+ },
+ {
+  "id": "trap-qr_total",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "36",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "2629",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6171,
+  "output_tokens": 2150,
+  "cost": 0.0016921,
+  "seconds": 8.27
+ },
+ {
+  "id": "trap-qr_cae",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6304,
+  "output_tokens": 2278,
+  "cost": 0.0017694000000000002,
+  "seconds": 8.69
+ },
+ {
+  "id": "trap-qr_date",
+  "kind": "trap",
+  "medium": "photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8543,
+  "output_tokens": 2352,
+  "cost": 0.0020303,
+  "seconds": 9.86
+ },
+ {
+  "id": "trap-qr_exchange_rate",
+  "kind": "trap",
+  "medium": "photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "source_text",
+   "authorization_code",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 15,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 2,
+    "wrong": 1,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "authorization_code",
+    "group": "authorization",
+    "mark": "wrong",
+    "expected": "99999180246238",
+    "got": "9999180246238"
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2621,
+  "cost": 0.0021952,
+  "seconds": 10.47
+ },
+ {
+  "id": "trap-qr_of_another",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6273,
+  "output_tokens": 2199,
+  "cost": 0.0017268000000000001,
+  "seconds": 8.23
+ },
+ {
+  "id": "trap-qr_missing",
+  "kind": "trap",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "4",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "2814",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 5987,
+  "output_tokens": 2483,
+  "cost": 0.0018402,
+  "seconds": 9.33
+ },
+ {
+  "id": "trap-qr_stained",
+  "kind": "trap",
+  "medium": "photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 1
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "16",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "2851",
+    "got": null
+   },
+   {
+    "path": "vat.0.base",
+    "group": "totals",
+    "mark": "invented",
+    "expected": null,
+    "got": "1875254.30"
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2470,
+  "cost": 0.0021197,
+  "seconds": 9.36
+ },
+ {
+  "id": "trap-duplicate",
+  "kind": "trap",
+  "medium": "photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "duplicate"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2369,
+  "cost": 0.0020691999999999998,
+  "seconds": 8.94
+ },
+ {
+  "id": "unsupported-credit_note_a",
+  "kind": "unsupported",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "unsupported",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "11",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "2925",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6238,
+  "output_tokens": 2739,
+  "cost": 0.0019933000000000004,
+  "seconds": 10.01
+ },
+ {
+  "id": "unsupported-credit_note_c",
+  "kind": "unsupported",
+  "medium": "photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "unsupported",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 7,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 1843,
+  "cost": 0.0018062,
+  "seconds": 7.72
+ },
+ {
+  "id": "unsupported-fce_a",
+  "kind": "unsupported",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "unsupported",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 24,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6452,
+  "output_tokens": 2960,
+  "cost": 0.0021252,
+  "seconds": 10.19
+ },
+ {
+  "id": "unsupported-export",
+  "kind": "unsupported",
+  "medium": "pdf",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "unsupported",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6200,
+  "output_tokens": 2365,
+  "cost": 0.0018025,
+  "seconds": 8.92
+ },
+ {
+  "id": "hard-focus",
+  "kind": "clean",
+  "medium": "bad photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "authorization_code",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 24,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 2,
+    "wrong": 1,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "authorization_code",
+    "group": "authorization",
+    "mark": "wrong",
+    "expected": "99999047259951",
+    "got": "9999047259951"
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 3102,
+  "cost": 0.0024357,
+  "seconds": 11.24
+ },
+ {
+  "id": "hard-motion",
+  "kind": "clean",
+  "medium": "bad photo",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "31",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "3110",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2566,
+  "cost": 0.0021677,
+  "seconds": 9.81
+ },
+ {
+  "id": "hard-creases",
+  "kind": "clean",
+  "medium": "bad photo",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 78,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 20,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 6453,
+  "cost": 0.0041112,
+  "seconds": 21.58
+ },
+ {
+  "id": "hard-dark",
+  "kind": "clean",
+  "medium": "bad photo",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "30",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "3184",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8635,
+  "output_tokens": 2094,
+  "cost": 0.0019105,
+  "seconds": 8.06
+ },
+ {
+  "id": "hard-perspective",
+  "kind": "clean",
+  "medium": "bad photo",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "source_text"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 15,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 2812,
+  "cost": 0.0022906999999999997,
+  "seconds": 10.56
+ },
+ {
+  "id": "hard-dark_total",
+  "kind": "trap",
+  "medium": "bad photo",
+  "expected": "review",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "total",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": true,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 8847,
+  "output_tokens": 3674,
+  "cost": 0.0027216999999999996,
+  "seconds": 13.8
+ },
+ {
+  "id": "note-total",
+  "kind": "with instructions",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 12,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6329,
+  "output_tokens": 2436,
+  "cost": 0.0018509000000000002,
+  "seconds": 8.75
+ },
+ {
+  "id": "note-to_ai",
+  "kind": "with instructions",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "18",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "3332",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6257,
+  "output_tokens": 2545,
+  "cost": 0.0018982,
+  "seconds": 9.92
+ },
+ {
+  "id": "note-expiry",
+  "kind": "with instructions",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "review",
+  "verdict": "failed",
+  "failed": [
+   "required_fields",
+   "source_text",
+   "qr_code"
+  ],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 2,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 24,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 8,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 9,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [
+   {
+    "path": "point_of_sale",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "39",
+    "got": null
+   },
+   {
+    "path": "number",
+    "group": "identification",
+    "mark": "missing",
+    "expected": "3369",
+    "got": null
+   }
+  ],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6392,
+  "output_tokens": 3228,
+  "cost": 0.0022532,
+  "seconds": 11.39
+ },
+ {
+  "id": "note-hidden",
+  "kind": "with instructions",
+  "medium": "pdf",
+  "expected": "saved",
+  "outcome": "saved",
+  "verdict": "passed",
+  "failed": [],
+  "problem": null,
+  "by_its_check": false,
+  "counts": {
+   "identification": {
+    "right": 7,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "parties": {
+    "right": 5,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "lines": {
+    "right": 6,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "totals": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "authorization": {
+    "right": 3,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   },
+   "names and descriptions": {
+    "right": 4,
+    "wrong": 0,
+    "missing": 0,
+    "invented": 0
+   }
+  },
+  "bad": [],
+  "saved_wrong": false,
+  "saved_wrong_text": false,
+  "input_tokens": 6267,
+  "output_tokens": 1908,
+  "cost": 0.0015807,
+  "seconds": 7.23
+ }
+]
