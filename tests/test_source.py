@@ -115,6 +115,8 @@ def test_an_invoice_that_was_not_read_from_a_page_is_not_judged():
         ("EXENTA", True),
         ("No Gravado", True),
         ("IVA Exento", True),
+        ("(Exento)", True),
+        ("(21%)", False),
         ("2?", False),
         ("21%", False),
         ("10,5", False),

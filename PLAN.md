@@ -106,8 +106,8 @@ Each one ends with passing tests and its own pull request.
    `sample.invalid`, which the default rejects and the eval has to allow explicitly.
 5. **API, review queue and storage**, with API keys. *(Done.)* The API doesn't start without keys. The
    file itself is stored too, because a reviewer has to see it.
-6. **Eval and README.** First runs on Opus and Haiku, with the results published as they come
-   out, misses included.
+6. **Eval and README.** *(Done.)* One run on Opus and two on Haiku, with the results published as
+   they came out, misses included. Not done: the local run on a few real invoices.
 7. **Demo GIF and release 1.0.**
 
 ## Decided

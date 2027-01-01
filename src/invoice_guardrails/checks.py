@@ -218,7 +218,7 @@ def _values(node: BaseModel, path: str = "", field: str = "") -> Iterator[tuple[
 
 
 # What a line that has no VAT rate says in its place. Having no value is then the right reading.
-_NO_RATE = re.compile(r"(iva\s+)?(exent[oa]|no\s+gravad[oa])", re.IGNORECASE)
+_NO_RATE = re.compile(r"\(?(iva\s+)?(exent[oa]|no\s+gravad[oa])\)?", re.IGNORECASE)
 
 
 def _source_text(ctx: _Context) -> CheckResult:

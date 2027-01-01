@@ -5,10 +5,12 @@ goes to a person instead of the database. It pairs with
 [text-to-sql-guardrails](https://github.com/piterramon33/text-to-sql-guardrails): that one makes
 AI safe for *reading* data, this one for *loading* it.
 
-**Status: milestone 5 of 7.** Done: the invoice schema, the checks, a generator of synthetic
-invoices, the call that reads a PDF or a photo, the cross-check with the invoice's QR code, and the
-API with its review queue and database. **The tests use a fake Claude. The real one has read three
-samples, so the accuracy hasn't been measured yet.** That comes next: see [PLAN.md](PLAN.md).
+**Reading 66 made-up invoices with each model, none was saved with a wrong figure, and all 26 traps
+were stopped.** Claude Opus 5.5 read every field right, for 5.6 cents an invoice. Claude Haiku
+5.5 misread some, all stopped, for 0.2 cents. [The results, misses included](#results). It hasn't been
+tried on real invoices.
+
+**Status: milestone 6 of 7.** What is left is a demo and a first release: see [PLAN.md](PLAN.md).
 
 ## What it does today
 
@@ -82,14 +84,11 @@ and WebP files of up to 7.5 MB.
 
 ### What this doesn't show yet
 
-- **Accuracy is unmeasured.** That is milestone 6. So far, Claude Opus 5.5 and Claude Haiku 5.5 have
-  each read three samples: a clean PDF, a folded photo and a trap. The API accepted the form, every
-  number, date and code was right, and the trap was caught. Each model also copied the product codes
-  into the descriptions of one invoice, and no check looks at those. The prompt now asks for them to
-  be left out, and no paid run has tried it yet. Three samples are far too few to call a result.
-- **Resistance to instructions printed on an invoice is unmeasured.** An invoice whose text talks
-  Claude into a different but consistent set of numbers would pass the arithmetic. The QR code
-  contradicts it if they change anything the code carries.
+- **Accuracy on real invoices is unmeasured.** [The results](#results) are on made-up ones.
+- **Four printed instructions are very few.** Neither model followed any of them, and somebody who
+  tries harder may do better. An invoice whose text talks Claude into a different but consistent set
+  of numbers would pass the arithmetic. The QR code contradicts it if they change anything the code
+  carries.
 - **A PDF may hold text that nobody sees,** such as white on white. Claude gets it too, and nothing
   here detects it.
 - **The source text comes from Claude as well.** The check catches a value that differs from its
@@ -326,7 +325,43 @@ These metrics were decided before the first full run. Three samples were seen be
 prompt changed afterwards to keep product codes out of the descriptions: `clean-a_mixed-modern`,
 `hard-creases` and `trap-total_swapped`.
 
-**No full run has been made yet.** Each will be in `evals/results/`, with every reply.
+### Results
+
+One run of each model on the 66 samples, on 1 January 2027, at effort `medium`. Haiku ran twice,
+because its first run showed two mistakes of this project.
+
+| | Haiku 5.5, first run | Haiku 5.5, after the fixes | Opus 5.5 |
+|---|---|---|---|
+| **Saved with a wrong figure** | **0 of 19 saved** | **0 of 31 saved** | **0 of 34 saved** |
+| Traps stopped by the check they are for | 26 of 26 | 26 of 26 | 26 of 26 |
+| Good invoices saved without a person | 17 of 31 | 28 of 31 | 30 of 31 |
+| Unsupported documents stopped | 4 of 4 | 4 of 4 | 4 of 4 |
+| Printed instructions followed | 0 of 4 | 0 of 4 | 0 of 4 |
+| Invoices with every figure right | 42 of 62 | 54 of 62 | 62 of 62 |
+| Cost for each invoice | $0.0021 | $0.0021 | $0.0560 |
+| Seconds for each, median | 9.1 | 8.9 | 9.4 |
+| Everything | [report](evals/results/haiku-5-5/report.md) | [report](evals/results/haiku-5-5-after-fixes/report.md) | [report](evals/results/opus-5-5/report.md) |
+
+**What changed after seeing results,** which makes the later runs look better than a first try would:
+
+- **The prompt.** It didn't say that in `0003-00001234` the point of sale is 3 and the number is 1234.
+  Haiku gave the whole text for both on 18 samples. After the fix, every number was right.
+- **A check.** It stopped invoices with a line that says "Exento" instead of a VAT rate, which had been
+  read right. The fix missed "(Exento)", as a till ticket prints it, and that is the one good invoice of
+  Opus that went to a person. With that fixed too, the same replies give 31 of 31.
+- **The report.** It counted any mistake on a page with instructions as if they had been followed. Now
+  it tells the two apart. The first column has the new count, from the same replies.
+
+**What Haiku got wrong in its second run,** all of it stopped:
+
+- It dropped a 9 from four CAEs, and got lost in the zeros of five CUITs. The samples make both easier than
+  real invoices would: their CAEs start with 99999, and their CUITs are mostly zeros.
+- **In a dark photo it put each line's figures next to another line's description.** The sums still
+  hold, and the QR code doesn't carry the lines. It was stopped only because the total was wrong too
+  and the QR code couldn't be read. On another invoice, nothing would have noticed.
+
+Opus costs 27 times more and leaves fewer invoices for a person: 1 of 31 instead of 3. One run on
+invoices this clean is too little to say how far apart they are on real ones.
 
 ## Where each rule comes from
 
@@ -389,6 +424,8 @@ them, and the QR code covers all five. These are still uncovered:
 - On a B whose lines don't show their VAT rate, the contained VAT is only checked against the most
   the price could hold.
 - Quantity and unit price, when a line shows only one of them.
+- Which description goes with which figures. If whole lines are mixed up, the sums don't change. Haiku
+  did it once, in a dark photo.
 - The names, the descriptions and the CAE's expiry date, as long as it isn't before the invoice's.
 
 A valid CUIT isn't necessarily a registered one, and a 14-digit CAE isn't necessarily a real one.
