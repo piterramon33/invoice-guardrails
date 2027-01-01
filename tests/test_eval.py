@@ -191,6 +191,13 @@ def test_without_pay_nothing_is_sent_or_written(command, claude, capsys):
     assert not claude.asked and not folder.exists()
 
 
+def test_paying_needs_a_name_that_will_not_change_tomorrow(command, claude, tmp_path):
+    """With the date in it, a run continued after midnight would pay for everything again."""
+    with pytest.raises(SystemExit):
+        main(["--invoices", str(tmp_path / "invoices"), "--max-usd", "5", "--pay"], client=claude)
+    assert not claude.asked
+
+
 def test_paying_needs_a_limit(command, claude):
     with pytest.raises(SystemExit):
         command("--model", HAIKU, "--pay")

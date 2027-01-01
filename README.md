@@ -299,12 +299,12 @@ by construction. They can't show that the checks are too strict. Only real invoi
 The eval sends the samples to the real Claude and compares each answer with the right one.
 
 ```bash
-uv run python -m evals.run --model claude-haiku-5-5 --max-usd 1          # says what it would do
-uv run python -m evals.run --model claude-haiku-5-5 --max-usd 1 --pay    # sends it
-uv run python -m evals.run --score evals/results/<name>                  # scores it again, free
+uv run python -m evals.run --name haiku --model claude-haiku-5-5 --max-usd 0.50         # the plan
+uv run python -m evals.run --name haiku --model claude-haiku-5-5 --max-usd 0.50 --pay   # sends it
+uv run python -m evals.run --score evals/results/haiku               # scores it again, for free
 ```
 
-- **Nothing is sent without `--pay`,** and it needs a limit. Before each call, what was spent plus the
+- **Nothing is sent without `--pay`,** and it needs a name and a limit. Before each call, what was spent plus the
   most that call could cost has to fit in it.
 - **Nothing is paid for twice.** Each call is written down before it's sent, and each reply as soon as
   it arrives. The same command continues a run that was interrupted. A call that got no answer counts

@@ -1,8 +1,8 @@
 """Reads the samples with the real Claude, and scores what comes back.
 
-    python -m evals.run --model claude-haiku-5-5 --max-usd 0.60          # says what it would do
-    python -m evals.run --model claude-haiku-5-5 --max-usd 0.60 --pay    # does it
-    python -m evals.run --score evals/results/<name>                     # scores it again, free
+    python -m evals.run --name haiku --model claude-haiku-5-5 --max-usd 0.50          # the plan
+    python -m evals.run --name haiku --model claude-haiku-5-5 --max-usd 0.50 --pay    # does it
+    python -m evals.run --score evals/results/haiku                   # scores it again, free
 
 Nothing is sent without --pay. Each call is written down before it's sent and each reply as soon as
 it arrives, so the same command continues a run that was interrupted, and never repeats a call whose
@@ -262,7 +262,7 @@ def main(argv: list[str] | None = None, client: anthropic.Anthropic | None = Non
     parser.add_argument("--max-usd", type=float, help="the most this run may ever cost")
     parser.add_argument("--only", default="", help="only the samples whose id contains this")
     parser.add_argument("--workers", type=int, default=4)
-    parser.add_argument("--name", help="its folder in evals/results. By default, date and model")
+    parser.add_argument("--name", help="its folder in evals/results, to continue it by name")
     parser.add_argument("--pay", action="store_true", help="really send the calls")
     parser.add_argument("--retry", action="store_true", help="also repeat calls without an answer")
     parser.add_argument("--score", type=Path, help="only score this run again. Free")
@@ -277,7 +277,11 @@ def main(argv: list[str] | None = None, client: anthropic.Anthropic | None = Non
         return
 
     cases, files = load_samples(args.invoices, args.only)
-    name = args.name or f"{datetime.now(UTC):%Y-%m-%d}-{args.model}"
+    # Without a default that changes, such as the date: a run that goes on after midnight would be
+    # another run, and would pay for everything again.
+    if args.pay and not (args.name and args.max_usd):
+        parser.error("--pay needs --name and --max-usd")
+    name = args.name or "no name"
     folder = args.results / name
     journal = Journal(folder / "replies.jsonl")
     budget = Budget(args.max_usd or 0, args.model, journal)
@@ -290,8 +294,6 @@ def main(argv: list[str] | None = None, client: anthropic.Anthropic | None = Non
     if not args.pay:
         print("Nothing was sent. Add --pay to send it.")
         return
-    if not args.max_usd:
-        parser.error("--pay needs --max-usd")
 
     what = describe(args, files)
     path = folder / "meta.json"
