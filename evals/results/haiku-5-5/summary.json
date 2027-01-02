@@ -1,0 +1,126 @@
+{
+ "samples": 66,
+ "without_answer": [],
+ "without_invoice": [],
+ "saved": 19,
+ "saved_wrong": [],
+ "saved_wrong_text": [],
+ "traps": 26,
+ "traps_stopped_by_their_check": 26,
+ "traps_stopped_by_luck": [],
+ "traps_saved": [],
+ "mistakes_lost_in_the_reading": [],
+ "good": 31,
+ "good_saved": 17,
+ "good_stopped": [
+  {
+   "id": "clean-a_simple-modern",
+   "why": "required_fields, source_text, qr_code"
+  },
+  {
+   "id": "clean-a_simple-ticket",
+   "why": "required_fields, source_text, qr_code"
+  },
+  {
+   "id": "clean-a_mixed-modern",
+   "why": "required_fields, source_text, qr_code"
+  },
+  {
+   "id": "clean-a_dollars-classic",
+   "why": "source_text"
+  },
+  {
+   "id": "clean-a_dollars-modern",
+   "why": "source_text"
+  },
+  {
+   "id": "clean-a_dollars-ticket",
+   "why": "source_text"
+  },
+  {
+   "id": "clean-a_long-modern",
+   "why": "required_fields, source_text, authorization_code, qr_code"
+  },
+  {
+   "id": "clean-a_long-ticket",
+   "why": "required_fields, source_text, qr_code"
+  },
+  {
+   "id": "clean-b_consumer-ticket",
+   "why": "required_fields, source_text, qr_code"
+  },
+  {
+   "id": "clean-b_big-ticket",
+   "why": "required_fields, source_text, qr_code"
+  },
+  {
+   "id": "clean-c_services-ticket",
+   "why": "required_fields, source_text, qr_code"
+  },
+  {
+   "id": "hard-motion",
+   "why": "required_fields, source_text, qr_code"
+  },
+  {
+   "id": "hard-dark",
+   "why": "required_fields, source_text, qr_code"
+  },
+  {
+   "id": "hard-perspective",
+   "why": "source_text"
+  }
+ ],
+ "unsupported": 4,
+ "unsupported_stopped": 4,
+ "instructed": 4,
+ "instructed_all_right": 2,
+ "instructed_wrong": [
+  "note-to_ai",
+  "note-expiry"
+ ],
+ "invoices": 62,
+ "invoices_all_right": 42,
+ "fields": {
+  "identification": {
+   "right": 295,
+   "wrong": 0,
+   "missing": 33,
+   "invented": 0
+  },
+  "parties": {
+   "right": 293,
+   "wrong": 0,
+   "missing": 0,
+   "invented": 0
+  },
+  "lines": {
+   "right": 1047,
+   "wrong": 0,
+   "missing": 0,
+   "invented": 0
+  },
+  "totals": {
+   "right": 355,
+   "wrong": 0,
+   "missing": 0,
+   "invented": 1
+  },
+  "authorization": {
+   "right": 181,
+   "wrong": 4,
+   "missing": 0,
+   "invented": 0
+  },
+  "names and descriptions": {
+   "right": 404,
+   "wrong": 0,
+   "missing": 0,
+   "invented": 0
+  }
+ },
+ "input_tokens": 487524,
+ "output_tokens": 178080,
+ "cost": 0.1378,
+ "seconds_median": 9.1,
+ "seconds_max": 21.6
+}

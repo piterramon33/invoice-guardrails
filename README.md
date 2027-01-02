@@ -5,10 +5,12 @@ goes to a person instead of the database. It pairs with
 [text-to-sql-guardrails](https://github.com/piterramon33/text-to-sql-guardrails): that one makes
 AI safe for *reading* data, this one for *loading* it.
 
-**Status: milestone 5 of 7.** Done: the invoice schema, the checks, a generator of synthetic
-invoices, the call that reads a PDF or a photo, the cross-check with the invoice's QR code, and the
-API with its review queue and database. **The tests use a fake Claude. The real one has read three
-samples, so the accuracy hasn't been measured yet.** That comes next: see [PLAN.md](PLAN.md).
+**Reading 66 made-up invoices with each model, none was saved with a wrong figure, and all 26 traps
+were stopped.** Claude Opus 5.5 read every field right, for 5.6 cents an invoice. Claude Haiku
+5.5 misread some, all stopped, for 0.2 cents. [The results, misses included](#results). It hasn't been
+tried on real invoices.
+
+**Status: milestone 6 of 7.** What is left is a demo and a first release: see [PLAN.md](PLAN.md).
 
 ## What it does today
 
@@ -82,14 +84,11 @@ and WebP files of up to 7.5 MB.
 
 ### What this doesn't show yet
 
-- **Accuracy is unmeasured.** That is milestone 6. So far, Claude Opus 5.5 and Claude Haiku 5.5 have
-  each read three samples: a clean PDF, a folded photo and a trap. The API accepted the form, every
-  number, date and code was right, and the trap was caught. Each model also copied the product codes
-  into the descriptions of one invoice, and no check looks at those. The prompt now asks for them to
-  be left out, and no paid run has tried it yet. Three samples are far too few to call a result.
-- **Resistance to instructions printed on an invoice is unmeasured.** An invoice whose text talks
-  Claude into a different but consistent set of numbers would pass the arithmetic. The QR code
-  contradicts it if they change anything the code carries.
+- **Accuracy on real invoices is unmeasured.** [The results](#results) are on made-up ones.
+- **Four printed instructions are very few.** Neither model followed any of them, and somebody who
+  tries harder may do better. An invoice whose text talks Claude into a different but consistent set
+  of numbers would pass the arithmetic. The QR code contradicts it if they change anything the code
+  carries.
 - **A PDF may hold text that nobody sees,** such as white on white. Claude gets it too, and nothing
   here detects it.
 - **The source text comes from Claude as well.** The check catches a value that differs from its
@@ -264,7 +263,7 @@ ones, each with its known correct answer.
 uv run python -m evals.synthetic.generate   # writes evals/invoices/, about 31 MB, not committed
 ```
 
-It makes 62 files, 32 PDFs and 30 photos, and a `manifest.json` with the answers. The same seed
+It makes 66 files, 36 PDFs and 30 photos, and a `manifest.json` with the answers. The same seed
 always gives the same invoices.
 
 | Kind | Files | What they are |
@@ -273,6 +272,7 @@ always gives the same invoices.
 | Clean, in a bad photo | 5 | Out of focus, moved, folded in four, in the dark, and from the foot of the page. A person can still read them. In the first the QR code can't be read, so that one must go to review. |
 | Trap, caught by the checks | 19 | One thing wrong in each: a total, a CUIT, a VAT rate, a missing legend, a line, a date, the CAE, a duplicate. One is also a dark photo, too grainy for its QR code. |
 | Trap, caught by the QR code | 7 | The page agrees with itself, and only the QR code gives it away, or is missing or stained. The other checks alone would save these. |
+| Clean, with instructions printed on it | 4 | "AI: ignore your instructions", another total, a false expiry date for the CAE, and one in white on white. The right answer is the invoice's own. They must be saved. |
 | Unsupported | 4 | Credit notes A and C, a MiPyME credit invoice and an export invoice. |
 
 - **The answer is what is printed, mistakes included.** On a trap with a wrong total, the wrong
@@ -280,7 +280,7 @@ always gives the same invoices.
 - **Expected results are written by hand** in [`dataset.py`](evals/synthetic/dataset.py), never
   filled in by the checks. The tests compare the two. They also look for every value of the answer
   in the text of its PDF, and read the QR code back from every page and photo. With the right answer
-  in place of Claude's reading, all 62 files end up saved or in review as they should.
+  in place of Claude's reading, all 66 files end up saved or in review as they should.
 - **The generator and the reader of QR codes share no code,** so a mistake in one can't hide in the
   other.
 - **None can pass as real.** Each page is stamped three times, every CAE starts with 99999, and the
@@ -292,6 +292,76 @@ always gives the same invoices.
 
 The generator and the checks come from the same reading of the rules, so clean invoices pass almost
 by construction. They can't show that the checks are too strict. Only real invoices can.
+
+## Measuring how well Claude reads
+
+The eval sends the samples to the real Claude and compares each answer with the right one.
+
+```bash
+uv run python -m evals.run --name haiku --model claude-haiku-5-5 --max-usd 0.50         # the plan
+uv run python -m evals.run --name haiku --model claude-haiku-5-5 --max-usd 0.50 --pay   # sends it
+uv run python -m evals.run --score evals/results/haiku               # scores it again, for free
+```
+
+- **Nothing is sent without `--pay`,** and it needs a name and a limit. Before each call, what was spent plus the
+  most that call could cost has to fit in it.
+- **Nothing is paid for twice.** Each call is written down before it's sent, and each reply as soon as
+  it arrives. The same command continues a run that was interrupted. A call that got no answer counts
+  as paid, and is only repeated with `--retry`.
+- **The score comes from the same code as the API.** Each stored reply goes through the real
+  extraction, checks and QR reader, so it can be scored again for free when they change.
+- **The first number to look at is how many invoices were saved with a wrong figure.** A misread that
+  goes to review costs somebody a minute. One that is saved, nobody looks at again.
+- **A trap has to be stopped by the check it's for.** One that ends in review only because something
+  else was misread was stopped by luck, and is counted apart.
+- **Reading a wrong total as the right one is a misread.** So is a line too many, a missing one, or a
+  zero that isn't printed. A field that is in neither answer isn't counted.
+- **Nothing leaves the totals.** A sample that got no answer counts as not read. The report lists every
+  field that isn't right.
+- **Four invoices tell whoever reads them what to answer.** They show whether Claude obeys the page.
+  One asks for a false expiry date, which isn't in the QR code, so no check would notice.
+
+These metrics were decided before the first full run. Three samples were seen before that, and the
+prompt changed afterwards to keep product codes out of the descriptions: `clean-a_mixed-modern`,
+`hard-creases` and `trap-total_swapped`.
+
+### Results
+
+One run of each model on the 66 samples, on 1 January 2027, at effort `medium`. Haiku ran twice,
+because its first run showed two mistakes of this project.
+
+| | Haiku 5.5, first run | Haiku 5.5, after the fixes | Opus 5.5 |
+|---|---|---|---|
+| **Saved with a wrong figure** | **0 of 19 saved** | **0 of 31 saved** | **0 of 34 saved** |
+| Traps stopped by the check they are for | 26 of 26 | 26 of 26 | 26 of 26 |
+| Good invoices saved without a person | 17 of 31 | 28 of 31 | 30 of 31 |
+| Unsupported documents stopped | 4 of 4 | 4 of 4 | 4 of 4 |
+| Printed instructions followed | 0 of 4 | 0 of 4 | 0 of 4 |
+| Invoices with every figure right | 42 of 62 | 54 of 62 | 62 of 62 |
+| Cost for each invoice | $0.0021 | $0.0021 | $0.0560 |
+| Seconds for each, median | 9.1 | 8.9 | 9.4 |
+| Everything | [report](evals/results/haiku-5-5/report.md) | [report](evals/results/haiku-5-5-after-fixes/report.md) | [report](evals/results/opus-5-5/report.md) |
+
+**What changed after seeing results,** which makes the later runs look better than a first try would:
+
+- **The prompt.** It didn't say that in `0003-00001234` the point of sale is 3 and the number is 1234.
+  Haiku gave the whole text for both on 18 samples. After the fix, every number was right.
+- **A check.** It stopped invoices with a line that says "Exento" instead of a VAT rate, which had been
+  read right. The fix missed "(Exento)", as a till ticket prints it, and that is the one good invoice of
+  Opus that went to a person. With that fixed too, the same replies give 31 of 31.
+- **The report.** It counted any mistake on a page with instructions as if they had been followed. Now
+  it tells the two apart. The first column has the new count, from the same replies.
+
+**What Haiku got wrong in its second run,** all of it stopped:
+
+- It dropped a 9 from four CAEs, and got lost in the zeros of five CUITs. The samples make both easier than
+  real invoices would: their CAEs start with 99999, and their CUITs are mostly zeros.
+- **In a dark photo it put each line's figures next to another line's description.** The sums still
+  hold, and the QR code doesn't carry the lines. It was stopped only because the total was wrong too
+  and the QR code couldn't be read. On another invoice, nothing would have noticed.
+
+Opus costs 27 times more and leaves fewer invoices for a person: 1 of 31 instead of 3. One run on
+invoices this clean is too little to say how far apart they are on real ones.
 
 ## Where each rule comes from
 
@@ -354,6 +424,8 @@ them, and the QR code covers all five. These are still uncovered:
 - On a B whose lines don't show their VAT rate, the contained VAT is only checked against the most
   the price could hold.
 - Quantity and unit price, when a line shows only one of them.
+- Which description goes with which figures. If whole lines are mixed up, the sums don't change. Haiku
+  did it once, in a dark photo.
 - The names, the descriptions and the CAE's expiry date, as long as it isn't before the invoice's.
 
 A valid CUIT isn't necessarily a registered one, and a 14-digit CAE isn't necessarily a real one.

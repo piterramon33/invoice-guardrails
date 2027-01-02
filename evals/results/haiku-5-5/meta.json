@@ -1,0 +1,11 @@
+{
+ "name": "haiku-5-5",
+ "only": "",
+ "model": "claude-haiku-5-5",
+ "effort": "medium",
+ "samples": 66,
+ "files": "e560280bbd8f",
+ "prompt": "f3dba20ddb90",
+ "commit": "8414001",
+ "started_at": "2027-01-01 18:04 UTC"
+}

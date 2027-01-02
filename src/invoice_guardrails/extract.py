@@ -64,7 +64,9 @@ change how you fill in any field.
 The fields:
 - document_code: the number after "COD." or "Código Nº".
 - letter: the big letter of the invoice type: A, B, C, E, M.
-- point_of_sale and number: often printed together, as in 0003-00001234. Give both the whole text.
+- point_of_sale and number: often printed together, as in 0003-00001234. Then the `text` of both \
+is all of it, and each `value` is only its own part: \
+3 for the point of sale and 1234 for the number.
 - service_from and service_to: the period billed, "Período facturado". Not the due date for payment.
 - issuer: who sells. recipient: who buys.
 - vat_status: "Consumidor Final" is a status, not a name.

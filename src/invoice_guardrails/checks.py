@@ -12,6 +12,7 @@ Two rules hold throughout:
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Collection, Iterator
 from dataclasses import dataclass
 from datetime import date
@@ -216,6 +217,10 @@ def _values(node: BaseModel, path: str = "", field: str = "") -> Iterator[tuple[
             yield here, shown, value
 
 
+# What a line that has no VAT rate says in its place. Having no value is then the right reading.
+_NO_RATE = re.compile(r"\(?(iva\s+)?(exent[oa]|no\s+gravad[oa])\)?", re.IGNORECASE)
+
+
 def _source_text(ctx: _Context) -> CheckResult:
     """Every value is the one its source text says, and every text gave a value."""
     source = ctx.invoice.source_text
@@ -225,7 +230,7 @@ def _source_text(ctx: _Context) -> CheckResult:
     for path, field, value in _values(ctx.invoice):
         text = source.get(path)
         if value is None or value is False:
-            if text:
+            if text and not (path.endswith(".vat_rate") and _NO_RATE.fullmatch(text.strip())):
                 findings.add(f"{field} can't be read from {text!r}", field)
         elif text is None:
             # A line without a discount has a zero that nobody read.

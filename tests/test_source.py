@@ -108,6 +108,31 @@ def test_an_invoice_that_was_not_read_from_a_page_is_not_judged():
     assert result.outcome == "skipped"
 
 
+@pytest.mark.parametrize(
+    ("text", "passes"),
+    [
+        ("Exento", True),
+        ("EXENTA", True),
+        ("No Gravado", True),
+        ("IVA Exento", True),
+        ("(Exento)", True),
+        ("(21%)", False),
+        ("2?", False),
+        ("21%", False),
+        ("10,5", False),
+        ("Exento 21%", False),
+        ("s/d", False),
+    ],
+)
+def test_a_line_may_say_why_it_has_no_rate(text, passes):
+    """The first paid run stopped five invoices here, and had read them right."""
+    case = next(c for c in build() if c.id == "clean-a_dollars-modern")
+    invoice = as_read(case)
+    (i,) = [i for i, item in enumerate(invoice.items) if item.vat_rate is None]
+    invoice.source_text[f"items.{i}.vat_rate"] = text
+    assert check_read(invoice).failed == ([] if passes else ["source_text"])
+
+
 def test_a_currency_code_does_not_have_to_be_printed():
     case = next(c for c in build() if c.id == "clean-a_dollars-modern")
     euros = as_read(case).model_copy(update={"currency": "060"})
